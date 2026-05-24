@@ -32,3 +32,7 @@
 - ORM=SQLModel 확정.
 - Phase 1(백엔드 토대) 상세 TDD 계획 + 전체 5단계 로드맵 작성: `docs/superpowers/plans/2026-05-24-phase1-backend-foundation.md`.
 - 다음: Phase 1 실행 (subagent-driven 또는 inline).
+
+## 2026-05-24 — P1-T4: HTML 새니타이저
+
+- `app/html/__init__.py`(빈 파일), `app/html/sanitize.py`(nh3 기반 `sanitize_html` + `ALLOWED_TAGS` 상수) 신규 생성. TDD: 실패 확인 후 구현, `pytest -q` 8 passed, warning-clean.
