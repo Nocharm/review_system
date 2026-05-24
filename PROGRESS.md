@@ -14,4 +14,9 @@
 - 스택 확정: FastAPI(백) + Next.js(프론트) 분리, TipTap·nh3·SQLite/SQLModel·python-docx·LLM Protocol+Mock, docker-compose.
 - 핵심 결정: diff=인라인 단어 강조(백엔드 계산), 다중 Suggestion=정책 B(수락 시 동일 블록 타 pending→stale), 수동 완료=기안자가 Task+Comment 직접 resolve(Block HTML 불변).
 - 설계 문서: `docs/superpowers/specs/2026-05-24-stack-and-architecture-design.md`.
-- 다음: 사용자 스펙 리뷰 후 writing-plans로 단계별 구현 계획 작성.
+
+## 2026-05-24 — Phase 1 구현 계획 작성
+
+- ORM=SQLModel 확정.
+- Phase 1(백엔드 토대) 상세 TDD 계획 + 전체 5단계 로드맵 작성: `docs/superpowers/plans/2026-05-24-phase1-backend-foundation.md`.
+- 다음: Phase 1 실행 (subagent-driven 또는 inline).
