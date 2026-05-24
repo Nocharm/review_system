@@ -36,3 +36,7 @@
 ## 2026-05-24 — P1-T4: HTML 새니타이저
 
 - `app/html/__init__.py`(빈 파일), `app/html/sanitize.py`(nh3 기반 `sanitize_html` + `ALLOWED_TAGS` 상수) 신규 생성. TDD: 실패 확인 후 구현, `pytest -q` 8 passed, warning-clean.
+
+## 2026-05-24 — P1-T5: 문서 CRUD API
+
+- `app/api/__init__.py`(빈 패키지 마커), `app/api/schemas.py`(Pydantic v2 요청/응답 스키마), `app/api/documents.py`(POST·GET·PATCH·PUT 라우터 — 템플릿 시드·HTML 새니타이즈 통합), `app/main.py`(router 등록), `tests/test_documents_api.py`(5개 TDD 테스트) 신규 생성/수정. TDD: 실패 확인 후 구현, `pytest -q` 13 passed, warning-clean (`-W error::DeprecationWarning` 통과).
