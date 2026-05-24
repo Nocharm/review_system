@@ -23,6 +23,10 @@
 
 - `app/config.py`(pydantic-settings), `app/db.py`(SQLite 엔진·세션), `backend/.env.example` 신규 생성. `app/main.py`에 lifespan 추가 → `create_db_and_tables()` 기동 시 호출. TDD: 실패 확인 후 구현, `pytest tests/test_db.py tests/test_health.py` 2 passed, warning 없음.
 
+## 2026-05-24 — P1-T3: 도메인 enum + Document/HeaderField/Block 모델 + 템플릿 상수
+
+- `app/models/enums.py`(Stage/DocStatus/Section), `app/models/document.py`(Document·HeaderField·Block SQLModel 엔티티), `app/models/template.py`(DEFAULT_HEADER_FIELDS·DEFAULT_SECTIONS), `app/models/__init__.py`(re-export). `tests/conftest.py`에 in-memory session fixture 추가. TDD: 실패 확인 후 구현, `pytest -q` 3 passed, warning-clean (`session.scalars(select(...))` 사용 — `-W error::DeprecationWarning` 통과).
+
 ## 2026-05-24 — Phase 1 구현 계획 작성
 
 - ORM=SQLModel 확정.
