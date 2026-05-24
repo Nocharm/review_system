@@ -15,6 +15,10 @@
 - 핵심 결정: diff=인라인 단어 강조(백엔드 계산), 다중 Suggestion=정책 B(수락 시 동일 블록 타 pending→stale), 수동 완료=기안자가 Task+Comment 직접 resolve(Block HTML 불변).
 - 설계 문서: `docs/superpowers/specs/2026-05-24-stack-and-architecture-design.md`.
 
+## 2026-05-24 — P1-T1: 백엔드 스캐폴드 + /health
+
+- `backend/` 신규 생성: FastAPI 앱 스캐폴드 (`app/main.py`, `app/__init__.py`), 의존성 파일(`requirements.txt`, `requirements-dev.txt`), pytest 설정(`pyproject.toml`), 테스트(`tests/`). TDD: 실패 확인 후 구현, `pytest tests/test_health.py` 1 passed.
+
 ## 2026-05-24 — Phase 1 구현 계획 작성
 
 - ORM=SQLModel 확정.
