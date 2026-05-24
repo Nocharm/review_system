@@ -44,3 +44,7 @@
 ## 2026-05-24 — style: ruff format
 
 - `ruff format`으로 `app/db.py`, `app/models/enums.py` 정렬(이전 태스크 잔여 포맷 정리). 백엔드 전체 `ruff format --check` 통과.
+
+## 2026-05-24 — P1-T6: Docker + compose
+
+- `backend/Dockerfile`(python:3.13-slim, BuildKit cache mount, non-root appuser), `backend/.dockerignore`, `docker-compose.yml`(SQLite bind mount, LLM_PROVIDER=mock) 신규 생성. `.gitignore`에 `backend/data/` 추가. `GET /health` → 200 `{"status":"ok"}`, `POST /documents` → 201 (7 fields + 6 blocks) 컨테이너 실행 확인. 비고: Docker Desktop credential helper(`docker-credential-desktop`)가 buildx 메타데이터 조회 시 hang — `docker pull python:3.13-slim` 후 `--pull=false`로 빌드 우회. Dockerfile의 `# syntax=docker/dockerfile:1` 지시어는 그대로 보존(credential helper 정상화 후 `docker compose build`로 재빌드 가능).

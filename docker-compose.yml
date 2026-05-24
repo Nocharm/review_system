@@ -1,0 +1,10 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/review_system.db
+      LLM_PROVIDER: mock
+    volumes:
+      - ./backend/data:/app/data
