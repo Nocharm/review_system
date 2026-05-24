@@ -15,9 +15,9 @@ class DocStatus(str, enum.Enum):
 
 
 class Section(str, enum.Enum):
-    purpose = "purpose"            # 목적
-    reason = "reason"              # 사유
-    details = "details"           # 세부내용
-    budget = "budget"             # 예산
+    purpose = "purpose"  # 목적
+    reason = "reason"  # 사유
+    details = "details"  # 세부내용
+    budget = "budget"  # 예산
     expected_effect = "expected_effect"  # 기대효과
-    attachment = "attachment"     # 첨부
+    attachment = "attachment"  # 첨부

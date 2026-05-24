@@ -7,9 +7,7 @@ from sqlmodel import Session, SQLModel, create_engine
 from app.config import settings
 
 # SQLite + 멀티스레드(FastAPI) 호환을 위해 check_same_thread 비활성화.
-_connect_args = (
-    {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-)
+_connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 engine = create_engine(settings.database_url, connect_args=_connect_args)
 
 
