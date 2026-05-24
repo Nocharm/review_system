@@ -19,6 +19,10 @@
 
 - `backend/` 신규 생성: FastAPI 앱 스캐폴드 (`app/main.py`, `app/__init__.py`), 의존성 파일(`requirements.txt`, `requirements-dev.txt`), pytest 설정(`pyproject.toml`), 테스트(`tests/`). TDD: 실패 확인 후 구현, `pytest tests/test_health.py` 1 passed.
 
+## 2026-05-24 — P1-T2: 설정 + SQLite 세션 토대
+
+- `app/config.py`(pydantic-settings), `app/db.py`(SQLite 엔진·세션), `backend/.env.example` 신규 생성. `app/main.py`에 lifespan 추가 → `create_db_and_tables()` 기동 시 호출. TDD: 실패 확인 후 구현, `pytest tests/test_db.py tests/test_health.py` 2 passed, warning 없음.
+
 ## 2026-05-24 — Phase 1 구현 계획 작성
 
 - ORM=SQLModel 확정.

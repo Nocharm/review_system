@@ -1,8 +1,20 @@
 """FastAPI 앱 진입점."""
 
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="review_system")
+from app.db import create_db_and_tables
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    create_db_and_tables()
+    yield
+
+
+app = FastAPI(title="review_system", lifespan=lifespan)
 
 
 @app.get("/health")
