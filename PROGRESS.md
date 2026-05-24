@@ -48,3 +48,16 @@
 ## 2026-05-24 — P1-T6: Docker + compose
 
 - `backend/Dockerfile`(python:3.13-slim, BuildKit cache mount, non-root appuser), `backend/.dockerignore`, `docker-compose.yml`(SQLite bind mount, LLM_PROVIDER=mock) 신규 생성. `.gitignore`에 `backend/data/` 추가. `GET /health` → 200 `{"status":"ok"}`, `POST /documents` → 201 (7 fields + 6 blocks) 컨테이너 실행 확인. 비고: Docker Desktop credential helper(`docker-credential-desktop`)가 buildx 메타데이터 조회 시 hang — `docker pull python:3.13-slim` 후 `--pull=false`로 빌드 우회. Dockerfile의 `# syntax=docker/dockerfile:1` 지시어는 그대로 보존(credential helper 정상화 후 `docker compose build`로 재빌드 가능).
+
+## 2026-05-24 — Phase 1 완료 (backend foundation)
+
+전 태스크 spec+품질 2단계 리뷰 통과 + 전체 최종 리뷰 "merge YES" (Critical/Important 0). `pytest` 16 passed · `-W error::DeprecationWarning` 통과 · `ruff check`/`ruff format --check` clean. 브랜치 `feat/phase1-backend`.
+
+**Phase 2 이월 (리뷰에서 Minor/구조 결정으로 defer):**
+- `create_document` 원자성: 2-commit → `flush()` 후 단일 commit (orphan 위험 제거).
+- `get_session` 예외 시 `rollback()` 추가(쓰기 경로 증가 시).
+- `updated_at` 갱신 중복 → `_touch(doc)` 헬퍼 추출.
+- 모델 패키지: aggregate별 모듈 분리(Comment/Anchor/Task/… 추가 시).
+- DB 마이그레이션 전략 결정(Alembic vs drop-recreate) — 스키마 변경 전.
+- FK `relationship()`/`ON DELETE` cascade 정책 결정(협업 엔티티 체인 전).
+- Docker: bind-mount 디렉터리 소유권(Linux/CI), `HEALTHCHECK`/`restart`, base 이미지 digest pin, 시크릿용 `env_file`(Anthropic 연동 시).
