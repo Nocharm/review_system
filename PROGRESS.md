@@ -62,6 +62,14 @@
 - FK `relationship()`/`ON DELETE` cascade 정책 결정(협업 엔티티 체인 전).
 - Docker: bind-mount 디렉터리 소유권(Linux/CI), `HEALTHCHECK`/`restart`, base 이미지 digest pin, 시크릿용 `env_file`(Anthropic 연동 시).
 
+## 2026-05-25 — P2-T1: 협업 모델 추가 (Anchor/Comment/Task/ChatMessage)
+
+- `app/models/base.py` 신규: 공용 `utcnow()` 헬퍼 추출. `document.py`에서 `_utcnow` 제거 → `utcnow` 참조로 교체(Phase 1 회귀 없음).
+- `app/models/enums.py`에 `ResolveStatus`/`Role`/`ChatRole` 3개 enum 추가.
+- `app/models/collaboration.py` 신규: Anchor·Comment·Task·ChatMessage SQLModel 엔티티(신규 테이블만, 기존 ALTER 없음).
+- `app/models/__init__.py`: 협업 엔티티·enum re-export 추가.
+- TDD: `tests/test_collaboration_models.py` 실패 확인 후 구현. `pytest -q -W error::DeprecationWarning` 17 passed, warning-clean.
+
 ## 2026-05-25 — Phase 2 구현 계획 작성
 
 - 결정: X-Role 헤더 도입(저장만, 강제는 Phase 4). ChatMessage는 user 메시지 저장/조회만(assistant는 Phase 3). 수동 Task 생성 엔드포인트 없음(YAGNI). 마이그레이션·cascade 보류(테이블 추가만). 이월 정리 반영: `utcnow` 공용화, `get_document_or_404` 공용화, flush+단일 commit.

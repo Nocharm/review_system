@@ -1,14 +1,11 @@
 """품의문서 핵심 엔티티: Document, HeaderField, Block."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlmodel import Field, SQLModel
 
+from app.models.base import utcnow
 from app.models.enums import DocStatus, Section, Stage
-
-
-def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 class Document(SQLModel, table=True):
@@ -18,8 +15,8 @@ class Document(SQLModel, table=True):
     stage: Stage = Field(default=Stage.draft)
     status: DocStatus = Field(default=DocStatus.normal)
     reject_reason: str | None = Field(default=None)
-    created_at: datetime = Field(default_factory=_utcnow)
-    updated_at: datetime = Field(default_factory=_utcnow)  # 변경 시 호출 측이 직접 갱신
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)  # 변경 시 호출 측이 직접 갱신
 
 
 class HeaderField(SQLModel, table=True):
