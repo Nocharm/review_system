@@ -101,3 +101,15 @@
 - `POST /tasks/{task_id}/messages`: user 메시지 저장(role=ChatRole.user 고정, assistant는 Phase 3). `GET /tasks/{task_id}/messages`: id 순 목록 조회. 두 엔드포인트 모두 task 없으면 404(`_get_task_or_404` 헬퍼).
 - `collaboration.py`: `ChatMessageCreate`, `ChatMessageRead`, `ChatMessage`, `ChatRole` 임포트 추가 + 헬퍼+라우터 2개 추가.
 - TDD: 실패 확인(3 tests) → 구현 → 28 passed. `pytest -q -W error::DeprecationWarning` 통과, `ruff check`/`ruff format --check` clean. Phase 2 완료.
+
+## 2026-05-25 — Phase 2 완료 (collaboration)
+
+전 태스크 spec+품질 2단계 리뷰 + 전체 최종 리뷰 "merge YES" (Critical/Important 0). `pytest -q -W error::DeprecationWarning` 28 passed · `ruff check`/`ruff format --check` clean. 브랜치 `feat/phase2-collaboration`. 핵심 불변식(코멘트→앵커+작업 원자 파생, 수동 resolve 시 연결 코멘트 cascade·Block HTML 불변, 메시지 user 한정) 구현·테스트 검증됨.
+
+**Phase 3 이월 (리뷰에서 Minor/구조 결정으로 defer):**
+- `documents.py` 의 `datetime.now(timezone.utc)` → `app.models.base.utcnow()` 로 통일(P2에서 모델만 통일, P1 엔드포인트 잔여).
+- `get_document_or_404` 호출 스타일 통일(collaboration은 Depends, documents는 일반 호출).
+- `models/__init__.py` `__all__` 그룹 내 알파벳 정렬.
+- 다중 메시지 정렬 테스트(assistant 응답 interleave 시 — Phase 3).
+- `ChatMessageCreate.content` 비어있음 검증(min_length) — LLM 연동 전.
+- **FK cascade 정책**: Task 삭제 시 ChatMessage orphan — Suggestion을 체인에 엮기 전 결정. (+ Phase 1 이월: 마이그레이션 전략.)
