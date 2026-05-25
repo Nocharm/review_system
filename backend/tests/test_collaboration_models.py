@@ -65,6 +65,7 @@ def test_suggestion_persists(session: Session) -> None:
         Section,
         Suggestion,
         SuggestionStatus,
+        Task,
     )
 
     doc = Document()
@@ -75,9 +76,13 @@ def test_suggestion_persists(session: Session) -> None:
     session.add(block)
     session.commit()
     session.refresh(block)
+    task = Task(document_id=doc.id, block_id=block.id, title="보강 필요")
+    session.add(task)
+    session.commit()
+    session.refresh(task)
 
     suggestion = Suggestion(
-        task_id=1,
+        task_id=task.id,
         block_id=block.id,
         before_html="<p>old</p>",
         after_html="<p>new</p>",

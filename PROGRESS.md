@@ -123,6 +123,11 @@ Phase 3 AI diff 기능의 데이터 토대. 신규 테이블 추가만, 기존 �
 - `app/models/__init__.py`: `Suggestion`·`SuggestionStatus` re-export + `__all__` 추가.
 - TDD: `test_suggestion_persists` 실패 확인(ImportError) → 구현 → `pytest -q -W error::DeprecationWarning` 30 passed, `ruff check`/`ruff format --check` clean.
 
+## 2026-05-26 — P3-T2 테스트 품질 수정: Suggestion FK 실제 Task로 검증
+
+- `tests/test_collaboration_models.py` `test_suggestion_persists`: `task_id=1` 하드코딩(FK 미검증) → 실제 Task 행 생성 후 `task.id` 사용으로 교체. SQLite FK 강제 비활성화 우회 가능성 제거.
+- `pytest -q -W error::DeprecationWarning` 30 passed · `ruff check`/`ruff format --check` clean.
+
 ## 2026-05-26 — P3-T1: 이월 정리 (utcnow 통일·빈 메시지 검증)
 
 Phase 2에서 defer된 두 정리 항목 처리. LLM 연동(Phase 3 본 작업) 전 노이즈 제거가 목적.
