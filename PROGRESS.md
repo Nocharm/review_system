@@ -177,6 +177,24 @@ Suggestion 수락 엔드포인트(P3-T7)가 동일한 resolve 불변식을 재�
 - `app/api/collaboration.py` `resolve_task_and_linked_comment`: 단일 줄 docstring → 3줄 확장. 호출 측이 commit 책임(헬퍼는 add만) + comment 없을 때 조용히 건너뛰는 이유 명시.
 - `pytest -q -W error::DeprecationWarning` 36 passed · `ruff check`/`ruff format --check` clean.
 
+## 2026-05-26 — P3-T7: Suggestion 수락·거절 (Phase 3 최종 태스크)
+
+Phase 3의 마지막 태스크. 제안 수락 시 Block HTML 갱신 + Task·Comment cascade resolve + 정책 B(동일 블록 다른 pending → stale) 전부 단일 트랜잭션으로 처리.
+
+- `app/api/suggestions.py`: 임포트 갱신(`get_role`, `resolve_task_and_linked_comment`, `Document/Role/SuggestionStatus/Task`, `utcnow` 추가). `_get_suggestion_or_404` 헬퍼 추가. `POST /suggestions/{id}/accept` — 블록 HTML을 `after_html`로 갱신 + 문서 `updated_at` 반영 + 연결 Task·Comment resolve + 자신을 accepted로 전환 + 같은 블록 다른 pending 제안 stale 처리. `POST /suggestions/{id}/reject` — status를 rejected로 전환(Block/Task/Comment 불변). 두 엔드포인트 모두 pending 아닌 제안에 409 반환.
+- `tests/test_suggestions_api.py`: 6 tests 추가(수락 후 블록 갱신·Task/Comment resolve 검증, 정책 B stale 전이, 중복 수락 409, 거절 후 블록 불변, 중복 거절 409, 존재 없는 제안 404).
+- TDD: 실패 확인(5 fail) → 구현 → `pytest tests/test_suggestions_api.py` 10 passed. `pytest -q -W error::DeprecationWarning` 46 passed · `ruff check`/`ruff format --check` clean.
+
+## 2026-05-26 — Phase 3 완료 (AI Diff / Suggestion)
+
+Phase 3 전 태스크(P3-T1 ~ P3-T7) 완료. `pytest -q -W error::DeprecationWarning` 46 passed · `ruff check`/`ruff format --check` clean. 브랜치 `feat/phase3-ai-diff`.
+
+**구현된 핵심 불변식:**
+- Suggestion 수락 → Block HTML 갱신 + 연결 Task·Comment 자동 resolve (단일 트랜잭션).
+- 정책 B: 수락 시 동일 블록의 다른 pending Suggestion → stale 전이(Task는 open 유지).
+- Suggestion 거절 → status만 rejected 전환, Block/Task/Comment 불변.
+- pending 아닌 제안 수락·거절 시도 → 409 Conflict.
+
 ## 2026-05-26 — P3-T6: Suggestion 생성·목록 엔드포인트 (Mock LLM 연동)
 
 Phase 3 핵심: LLM 호출 → diff 계산 → DB 저장까지 전 파이프라인을 연결. assistant 챗 메시지도 동시 저장해 대화 이력 완성.

@@ -48,3 +48,74 @@ def test_list_suggestions(client: TestClient) -> None:
 
 def test_create_suggestion_missing_task_404(client: TestClient) -> None:
     assert client.post("/tasks/9999/suggestions").status_code == 404
+
+
+def test_accept_updates_block_and_resolves_task_comment(client: TestClient) -> None:
+    doc, _block_id, task_id = _doc_block_task(client)
+    s = client.post(f"/tasks/{task_id}/suggestions").json()
+
+    res = client.post(f"/suggestions/{s['id']}/accept", headers={"X-Role": "drafter"})
+    assert res.status_code == 200
+    assert res.json()["status"] == "accepted"
+
+    block = client.get(f"/documents/{doc['id']}").json()["blocks"][0]
+    assert block["html"] == s["after_html"]  # 본문이 after_html로 갱신
+
+    tasks = client.get(f"/documents/{doc['id']}/tasks").json()
+    assert tasks[0]["status"] == "resolved"
+    assert tasks[0]["resolved_by"] == "drafter"
+    comments = client.get(f"/documents/{doc['id']}/comments").json()
+    assert comments[0]["status"] == "resolved"
+
+
+def test_accept_marks_other_pending_on_same_block_stale(client: TestClient) -> None:
+    doc = client.post("/documents").json()
+    doc_id = doc["id"]
+    block_id = doc["blocks"][0]["id"]
+    t1 = client.post(
+        f"/documents/{doc_id}/comments",
+        headers={"X-Role": "reviewer"},
+        json={"block_id": block_id, "body": "첫째"},
+    ).json()["task"]["id"]
+    t2 = client.post(
+        f"/documents/{doc_id}/comments",
+        headers={"X-Role": "reviewer"},
+        json={"block_id": block_id, "body": "둘째"},
+    ).json()["task"]["id"]
+    s1 = client.post(f"/tasks/{t1}/suggestions").json()
+    client.post(f"/tasks/{t2}/suggestions")
+
+    client.post(f"/suggestions/{s1['id']}/accept")
+
+    s2_after = client.get(f"/tasks/{t2}/suggestions").json()[0]
+    assert s2_after["status"] == "stale"  # 정책 B: 같은 블록 다른 pending → stale
+    tasks = {t["id"]: t for t in client.get(f"/documents/{doc_id}/tasks").json()}
+    assert tasks[t2]["status"] == "open"  # stale 제안의 작업은 아직 open
+
+
+def test_accept_non_pending_returns_409(client: TestClient) -> None:
+    _doc, _block_id, task_id = _doc_block_task(client)
+    s = client.post(f"/tasks/{task_id}/suggestions").json()
+    client.post(f"/suggestions/{s['id']}/accept")
+    assert client.post(f"/suggestions/{s['id']}/accept").status_code == 409
+
+
+def test_reject_does_not_touch_block(client: TestClient) -> None:
+    doc, _block_id, task_id = _doc_block_task(client)
+    s = client.post(f"/tasks/{task_id}/suggestions").json()
+    res = client.post(f"/suggestions/{s['id']}/reject")
+    assert res.status_code == 200
+    assert res.json()["status"] == "rejected"
+    block = client.get(f"/documents/{doc['id']}").json()["blocks"][0]
+    assert block["html"] == ""  # 거절은 본문 불변
+
+
+def test_reject_non_pending_returns_409(client: TestClient) -> None:
+    _doc, _block_id, task_id = _doc_block_task(client)
+    s = client.post(f"/tasks/{task_id}/suggestions").json()
+    client.post(f"/suggestions/{s['id']}/reject")
+    assert client.post(f"/suggestions/{s['id']}/reject").status_code == 409
+
+
+def test_accept_missing_suggestion_404(client: TestClient) -> None:
+    assert client.post("/suggestions/9999/accept").status_code == 404
