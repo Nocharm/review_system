@@ -2,6 +2,12 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — refactor: get_task_or_404 공용화
+
+- `_get_task_or_404` (collaboration.py 모듈 프라이빗)를 `deps.py`의 공개 헬퍼 `get_task_or_404`로 승격.
+- collaboration.py·suggestions.py 양쪽 호출부를 새 공개 함수로 교체, 불필요한 크로스-모듈 프라이빗 의존 제거.
+- 40 passed, lint clean. 동작 변경 없음.
+
 ## 2026-05-24 — 프로젝트 정의 / 초기 셋업
 
 - claude-code-template 스캐폴드 후처리: `docs/template/` 삭제, `CLAUDE.md` 상단 템플릿 seed 주석 제거.

@@ -13,7 +13,7 @@ from app.api.collaboration_schemas import (
     CommentRead,
     TaskRead,
 )
-from app.api.deps import get_document_or_404, get_role
+from app.api.deps import get_document_or_404, get_role, get_task_or_404
 from app.db import get_session
 from app.models import (
     Anchor,
@@ -100,13 +100,6 @@ def list_tasks(
     return [TaskRead.model_validate(t, from_attributes=True) for t in tasks]
 
 
-def _get_task_or_404(session: Session, task_id: int) -> Task:
-    task = session.get(Task, task_id)
-    if task is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="task not found")
-    return task
-
-
 def resolve_task_and_linked_comment(
     session: Session, task: Task, role: Role, now: datetime
 ) -> None:
@@ -134,7 +127,7 @@ def resolve_task(
     role: Role = Depends(get_role),
     session: Session = Depends(get_session),
 ) -> TaskRead:
-    task = _get_task_or_404(session, task_id)
+    task = get_task_or_404(session, task_id)
     resolve_task_and_linked_comment(session, task, role, utcnow())
     session.commit()
     session.refresh(task)
@@ -151,7 +144,7 @@ def create_message(
     payload: ChatMessageCreate,
     session: Session = Depends(get_session),
 ) -> ChatMessageRead:
-    _get_task_or_404(session, task_id)
+    get_task_or_404(session, task_id)
     # Phase 2는 사용자 메시지만 저장한다(assistant 응답·Suggestion 생성은 Phase 3).
     message = ChatMessage(task_id=task_id, role=ChatRole.user, content=payload.content)
     session.add(message)
@@ -165,7 +158,7 @@ def list_messages(
     task_id: int,
     session: Session = Depends(get_session),
 ) -> list[ChatMessageRead]:
-    _get_task_or_404(session, task_id)
+    get_task_or_404(session, task_id)
     messages = session.scalars(
         select(ChatMessage).where(ChatMessage.task_id == task_id).order_by(ChatMessage.id)
     ).all()

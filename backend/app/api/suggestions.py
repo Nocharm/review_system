@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
-from app.api.collaboration import _get_task_or_404
+from app.api.deps import get_task_or_404
 from app.api.suggestion_schemas import SuggestionRead
 from app.db import get_session
 from app.html.diff import build_diff_html
@@ -23,7 +23,7 @@ def create_suggestion(
     task_id: int,
     session: Session = Depends(get_session),
 ) -> SuggestionRead:
-    task = _get_task_or_404(session, task_id)
+    task = get_task_or_404(session, task_id)
     block = session.get(Block, task.block_id)
     if block is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="block not found")
@@ -68,7 +68,7 @@ def list_suggestions(
     task_id: int,
     session: Session = Depends(get_session),
 ) -> list[SuggestionRead]:
-    _get_task_or_404(session, task_id)
+    get_task_or_404(session, task_id)
     suggestions = session.scalars(
         select(Suggestion).where(Suggestion.task_id == task_id).order_by(Suggestion.id)
     ).all()
