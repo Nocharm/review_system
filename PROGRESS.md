@@ -170,3 +170,13 @@ Suggestion 수락 엔드포인트(P3-T7)가 동일한 resolve 불변식을 재�
 
 - `app/api/collaboration.py` `resolve_task_and_linked_comment`: 단일 줄 docstring → 3줄 확장. 호출 측이 commit 책임(헬퍼는 add만) + comment 없을 때 조용히 건너뛰는 이유 명시.
 - `pytest -q -W error::DeprecationWarning` 36 passed · `ruff check`/`ruff format --check` clean.
+
+## 2026-05-26 — P3-T6: Suggestion 생성·목록 엔드포인트 (Mock LLM 연동)
+
+Phase 3 핵심: LLM 호출 → diff 계산 → DB 저장까지 전 파이프라인을 연결. assistant 챗 메시지도 동시 저장해 대화 이력 완성.
+
+- `app/api/suggestion_schemas.py` 신규: `SuggestionRead` Pydantic 응답 스키마.
+- `app/api/suggestions.py` 신규: `POST /tasks/{task_id}/suggestions` — 코멘트+user 챗 메시지로 context 조합 → `get_provider().generate_suggestion()` 호출 → `sanitize_html()` 보안 경계 → `build_diff_html()` → DB 저장 + assistant `ChatMessage` 동시 저장. `GET /tasks/{task_id}/suggestions` — id 순 목록 조회.
+- `app/main.py`: `suggestions_router` 등록.
+- 이유: context 조합을 DB 상태 기준 결정론적으로 구성(코멘트 body + 이전 user 메시지 순서대로)하여 Mock·실제 LLM 모두 같은 인터페이스 사용 가능. sanitize는 LLM 출력이 외부 신뢰 경계이므로 저장 전 반드시 적용.
+- TDD: `tests/test_suggestions_api.py` 4 tests 실패 확인 후 구현. `pytest -q -W error::DeprecationWarning` 40 passed · `ruff check`/`ruff format --check` clean.
