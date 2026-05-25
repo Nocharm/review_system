@@ -95,3 +95,9 @@
 - `GET /documents/{id}/comments`, `GET /documents/{id}/tasks` 두 엔드포인트 추가.
 - `collaboration.py`: `select` + `get_document_or_404` + `Document` 임포트 추가 후 두 라우터 구현(id 순 정렬, 문서 없으면 404 의존성으로 처리).
 - TDD: 실패 확인(`test_list_comments_and_tasks`, `test_list_for_missing_document_404`) → 구현 → 6 passed. `pytest -q -W error::DeprecationWarning` 23 passed, `ruff check`/`ruff format --check` clean.
+
+## 2026-05-25 — P2-T5: 작업별 챗 메시지 저장·조회 (Phase 2 최종)
+
+- `POST /tasks/{task_id}/messages`: user 메시지 저장(role=ChatRole.user 고정, assistant는 Phase 3). `GET /tasks/{task_id}/messages`: id 순 목록 조회. 두 엔드포인트 모두 task 없으면 404(`_get_task_or_404` 헬퍼).
+- `collaboration.py`: `ChatMessageCreate`, `ChatMessageRead`, `ChatMessage`, `ChatRole` 임포트 추가 + 헬퍼+라우터 2개 추가.
+- TDD: 실패 확인(3 tests) → 구현 → 28 passed. `pytest -q -W error::DeprecationWarning` 통과, `ruff check`/`ruff format --check` clean. Phase 2 완료.

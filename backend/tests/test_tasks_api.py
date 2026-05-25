@@ -42,3 +42,26 @@ def test_resolve_task_also_resolves_linked_comment(client: TestClient) -> None:
 
 def test_resolve_missing_task_404(client: TestClient) -> None:
     assert client.post("/tasks/9999/resolve").status_code == 404
+
+
+def test_post_and_list_chat_messages(client: TestClient) -> None:
+    ctx = _doc_with_comment(client)
+    task_id = ctx["task"]["id"]
+
+    posted = client.post(f"/tasks/{task_id}/messages", json={"content": "이 코멘트 반영해줘"})
+    assert posted.status_code == 201
+    msg = posted.json()
+    assert msg["role"] == "user"  # Phase 2는 user 메시지만 (assistant는 Phase 3)
+    assert msg["content"] == "이 코멘트 반영해줘"
+
+    listed = client.get(f"/tasks/{task_id}/messages")
+    assert listed.status_code == 200
+    assert [m["content"] for m in listed.json()] == ["이 코멘트 반영해줘"]
+
+
+def test_post_message_missing_task_404(client: TestClient) -> None:
+    assert client.post("/tasks/9999/messages", json={"content": "x"}).status_code == 404
+
+
+def test_list_messages_missing_task_404(client: TestClient) -> None:
+    assert client.get("/tasks/9999/messages").status_code == 404

@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.api.collaboration_schemas import (
+    ChatMessageCreate,
+    ChatMessageRead,
     CommentCreate,
     CommentCreateResult,
     CommentRead,
@@ -11,7 +13,17 @@ from app.api.collaboration_schemas import (
 )
 from app.api.deps import get_document_or_404, get_role
 from app.db import get_session
-from app.models import Anchor, Block, Comment, Document, ResolveStatus, Role, Task
+from app.models import (
+    Anchor,
+    Block,
+    ChatMessage,
+    ChatRole,
+    Comment,
+    Document,
+    ResolveStatus,
+    Role,
+    Task,
+)
 from app.models.base import utcnow
 
 router = APIRouter(tags=["collaboration"])
@@ -86,15 +98,20 @@ def list_tasks(
     return [TaskRead.model_validate(t, from_attributes=True) for t in tasks]
 
 
+def _get_task_or_404(session: Session, task_id: int) -> Task:
+    task = session.get(Task, task_id)
+    if task is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="task not found")
+    return task
+
+
 @router.post("/tasks/{task_id}/resolve", response_model=TaskRead)
 def resolve_task(
     task_id: int,
     role: Role = Depends(get_role),
     session: Session = Depends(get_session),
 ) -> TaskRead:
-    task = session.get(Task, task_id)
-    if task is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="task not found")
+    task = _get_task_or_404(session, task_id)
 
     # 이미 resolved여도 덮어쓴다(idempotent). 전이 가드/권한 정책은 Phase 4에서 추가.
     now = utcnow()
@@ -114,3 +131,34 @@ def resolve_task(
     session.commit()
     session.refresh(task)
     return TaskRead.model_validate(task, from_attributes=True)
+
+
+@router.post(
+    "/tasks/{task_id}/messages",
+    status_code=status.HTTP_201_CREATED,
+    response_model=ChatMessageRead,
+)
+def create_message(
+    task_id: int,
+    payload: ChatMessageCreate,
+    session: Session = Depends(get_session),
+) -> ChatMessageRead:
+    _get_task_or_404(session, task_id)
+    # Phase 2는 사용자 메시지만 저장한다(assistant 응답·Suggestion 생성은 Phase 3).
+    message = ChatMessage(task_id=task_id, role=ChatRole.user, content=payload.content)
+    session.add(message)
+    session.commit()
+    session.refresh(message)
+    return ChatMessageRead.model_validate(message, from_attributes=True)
+
+
+@router.get("/tasks/{task_id}/messages", response_model=list[ChatMessageRead])
+def list_messages(
+    task_id: int,
+    session: Session = Depends(get_session),
+) -> list[ChatMessageRead]:
+    _get_task_or_404(session, task_id)
+    messages = session.scalars(
+        select(ChatMessage).where(ChatMessage.task_id == task_id).order_by(ChatMessage.id)
+    ).all()
+    return [ChatMessageRead.model_validate(m, from_attributes=True) for m in messages]
