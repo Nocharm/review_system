@@ -144,3 +144,14 @@ Phase 3 AI diff 표시의 핵심 연산 단위. 백엔드에서 결정론적으�
 - `app/html/diff.py`: `build_diff_html(before_html, after_html)` 신규 구현. Python stdlib `difflib.SequenceMatcher`(autojunk=False)로 토큰 단위 비교, `<ins>`/`<del>` 마킹. 표시 전용(저장 불가) — before/after는 이미 새니타이즈된 HTML 전제.
 - `tests/test_diff.py`: 4개 케이스(빈 문자열 삽입, 중간 단어 삽입, 교체, 변경 없음) TDD 검증.
 - `pytest -q -W error::DeprecationWarning` 34 passed · `ruff check`/`ruff format --check` clean.
+
+## 2026-05-26 — P3-T4: LLM 추상화 (Protocol + 결정론적 Mock + factory)
+
+CI/데모 환경에서 API 키 없이 동작하도록 LLM 계층을 추상화. Anthropic 연동은 키 확보 후 별도 구현(이 태스크에서 SDK 추가 없음).
+
+- `app/llm/__init__.py`: 빈 패키지 마커.
+- `app/llm/base.py`: `SuggestionDraft` dataclass(after_html·assistant_reply) + `LlmProvider` Protocol.
+- `app/llm/mock.py`: `MockProvider` — 원본 HTML 끝에 요청 텍스트 단락 덧붙임(같은 입력→같은 출력, 네트워크 없음).
+- `app/llm/factory.py`: `get_provider()` — `settings.llm_provider == "mock"` 이면 MockProvider 반환, 미구현 provider는 NotImplementedError.
+- `tests/test_llm.py`: 결정론성(`a == b`) + factory 타입 2 케이스 TDD 검증.
+- `pytest -q -W error::DeprecationWarning` 36 passed · `ruff check`/`ruff format --check` clean.
