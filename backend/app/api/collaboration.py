@@ -11,7 +11,8 @@ from app.api.collaboration_schemas import (
 )
 from app.api.deps import get_document_or_404, get_role
 from app.db import get_session
-from app.models import Anchor, Block, Comment, Document, Role, Task
+from app.models import Anchor, Block, Comment, Document, ResolveStatus, Role, Task
+from app.models.base import utcnow
 
 router = APIRouter(tags=["collaboration"])
 
@@ -83,3 +84,33 @@ def list_tasks(
         select(Task).where(Task.document_id == document_id).order_by(Task.id)
     ).all()
     return [TaskRead.model_validate(t, from_attributes=True) for t in tasks]
+
+
+@router.post("/tasks/{task_id}/resolve", response_model=TaskRead)
+def resolve_task(
+    task_id: int,
+    role: Role = Depends(get_role),
+    session: Session = Depends(get_session),
+) -> TaskRead:
+    task = session.get(Task, task_id)
+    if task is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="task not found")
+
+    # 이미 resolved여도 덮어쓴다(idempotent). 전이 가드/권한 정책은 Phase 4에서 추가.
+    now = utcnow()
+    task.status = ResolveStatus.resolved
+    task.resolved_at = now
+    task.resolved_by = role
+    session.add(task)
+
+    # 연결된 코멘트도 함께 resolve (Block 본문은 건드리지 않음).
+    if task.comment_id is not None:
+        comment = session.get(Comment, task.comment_id)
+        if comment is not None:
+            comment.status = ResolveStatus.resolved
+            comment.resolved_at = now
+            session.add(comment)
+
+    session.commit()
+    session.refresh(task)
+    return TaskRead.model_validate(task, from_attributes=True)

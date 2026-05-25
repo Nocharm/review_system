@@ -85,6 +85,11 @@
 - Phase 2(협업) 상세 TDD 계획 5태스크: `docs/superpowers/plans/2026-05-25-phase2-collaboration.md`.
 - 다음: feat/phase2-collaboration 브랜치에서 subagent-driven 실행.
 
+## 2026-05-25 — P2-T4: 작업 수동 완료(resolve) 엔드포인트
+
+- `POST /tasks/{task_id}/resolve`: Task를 resolved로 전환하고 연결된 Comment도 동시에 resolve(Block HTML 불변). `utcnow()`·`ResolveStatus` 임포트 추가.
+- `tests/test_tasks_api.py` 신규: resolve cascade + 404 케이스 2 passed. `pytest -q -W error::DeprecationWarning` 25 passed, `ruff check`/`ruff format --check` clean.
+
 ## 2026-05-25 — P2-T3: 문서 코멘트·작업 목록 조회 API
 
 - `GET /documents/{id}/comments`, `GET /documents/{id}/tasks` 두 엔드포인트 추가.
