@@ -35,7 +35,9 @@ def test_collaboration_entities_persist_and_link(session: Session) -> None:
     )
     session.add(comment)
     session.flush()
-    task = Task(document_id=doc.id, comment_id=comment.id, block_id=block.id, title="예산 근거 보강")
+    task = Task(
+        document_id=doc.id, comment_id=comment.id, block_id=block.id, title="예산 근거 보강"
+    )
     session.add(task)
     session.flush()
     session.add(ChatMessage(task_id=task.id, role=ChatRole.user, content="반영해줘"))
