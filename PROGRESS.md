@@ -195,6 +195,14 @@ Phase 3 전 태스크(P3-T1 ~ P3-T7) 완료. `pytest -q -W error::DeprecationWar
 - Suggestion 거절 → status만 rejected 전환, Block/Task/Comment 불변.
 - pending 아닌 제안 수락·거절 시도 → 409 Conflict.
 
+## 2026-05-26 — test(backend): reject 후 Task·Comment가 open 유지됨 검증 + reject 함수 WHY 주석
+
+리뷰 후속 소형 수정. 동작 변경 없음.
+
+- `tests/test_suggestions_api.py`: `test_reject_keeps_task_and_comment_open` 추가 — 거절이 Task/Comment를 resolve하지 않는다는 불변식을 명시적으로 검증(기존 테스트는 Block 불변만 확인).
+- `app/api/suggestions.py` `reject_suggestion`: 409-guard 이후 `role` 파라미터가 없는 이유를 한 줄 WHY 주석으로 명시 — 거절은 Block·Task·Comment를 건드리지 않으므로 resolve 주체가 필요 없음.
+- `pytest tests/test_suggestions_api.py -q -W error::DeprecationWarning` 11 passed · 전체 47 passed · `ruff check`/`ruff format --check` clean.
+
 ## 2026-05-26 — P3-T6: Suggestion 생성·목록 엔드포인트 (Mock LLM 연동)
 
 Phase 3 핵심: LLM 호출 → diff 계산 → DB 저장까지 전 파이프라인을 연결. assistant 챗 메시지도 동시 저장해 대화 이력 완성.

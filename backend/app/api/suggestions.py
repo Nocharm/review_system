@@ -159,6 +159,7 @@ def reject_suggestion(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"suggestion not pending: {suggestion.status.value}",
         )
+    # 거절은 Block·Task·Comment를 건드리지 않으므로 resolve 주체(role)가 필요 없다.
     suggestion.status = SuggestionStatus.rejected
     suggestion.updated_at = utcnow()
     session.add(suggestion)

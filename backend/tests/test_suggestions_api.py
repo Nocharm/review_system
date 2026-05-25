@@ -119,3 +119,13 @@ def test_reject_non_pending_returns_409(client: TestClient) -> None:
 
 def test_accept_missing_suggestion_404(client: TestClient) -> None:
     assert client.post("/suggestions/9999/accept").status_code == 404
+
+
+def test_reject_keeps_task_and_comment_open(client: TestClient) -> None:
+    doc, _block_id, task_id = _doc_block_task(client)
+    s = client.post(f"/tasks/{task_id}/suggestions").json()
+    client.post(f"/suggestions/{s['id']}/reject")
+    tasks = client.get(f"/documents/{doc['id']}/tasks").json()
+    assert tasks[0]["status"] == "open"  # 거절은 작업을 resolve하지 않음
+    comments = client.get(f"/documents/{doc['id']}/comments").json()
+    assert comments[0]["status"] == "open"
