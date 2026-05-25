@@ -136,3 +136,11 @@ Phase 2에서 defer된 두 정리 항목 처리. LLM 연동(Phase 3 본 작업) 
 - `app/api/collaboration_schemas.py`: `pydantic.Field` 임포트 추가, `ChatMessageCreate.content`에 `min_length=1` 제약 추가 — 빈 문자열이 LLM으로 전달되는 것을 스키마 레벨에서 차단.
 - `tests/test_tasks_api.py`: `test_post_empty_message_rejected` 신규 추가. TDD: 실패 확인(201 반환) → 구현 → 통과.
 - `pytest -q -W error::DeprecationWarning` 29 passed · `ruff check`/`ruff format --check` clean.
+
+## 2026-05-26 — P3-T3: build_diff_html 단어 단위 diff HTML 생성기
+
+Phase 3 AI diff 표시의 핵심 연산 단위. 백엔드에서 결정론적으로 계산해 프론트가 LLM 없이도 diff를 볼 수 있게 한다(같은 입력→같은 출력).
+
+- `app/html/diff.py`: `build_diff_html(before_html, after_html)` 신규 구현. Python stdlib `difflib.SequenceMatcher`(autojunk=False)로 토큰 단위 비교, `<ins>`/`<del>` 마킹. 표시 전용(저장 불가) — before/after는 이미 새니타이즈된 HTML 전제.
+- `tests/test_diff.py`: 4개 케이스(빈 문자열 삽입, 중간 단어 삽입, 교체, 변경 없음) TDD 검증.
+- `pytest -q -W error::DeprecationWarning` 34 passed · `ruff check`/`ruff format --check` clean.
