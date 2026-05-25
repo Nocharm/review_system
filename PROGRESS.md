@@ -2,6 +2,12 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — test: suggestion-create sanitizes provider output — security regression guard
+
+- `test_create_suggestion_sanitizes_provider_output` 추가: 프로바이더가 `<script>alert(1)</script>` 포함 HTML을 반환해도 저장 전 새니타이즈되어 `after_html`에 남지 않음을 검증.
+- 보안 불변식("저장 전 새니타이즈") 회귀 가드. 프로덕션 코드 변경 없음.
+- 12 passed (suggestions 파일), 48 passed (전체), lint clean.
+
 ## 2026-05-26 — refactor: get_task_or_404 공용화
 
 - `_get_task_or_404` (collaboration.py 모듈 프라이빗)를 `deps.py`의 공개 헬퍼 `get_task_or_404`로 승격.

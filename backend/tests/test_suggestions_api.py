@@ -1,5 +1,6 @@
 """Suggestion 생성·목록 API 테스트."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 
@@ -129,3 +130,25 @@ def test_reject_keeps_task_and_comment_open(client: TestClient) -> None:
     assert tasks[0]["status"] == "open"  # 거절은 작업을 resolve하지 않음
     comments = client.get(f"/documents/{doc['id']}/comments").json()
     assert comments[0]["status"] == "open"
+
+
+def test_create_suggestion_sanitizes_provider_output(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """프로바이더가 악성 HTML을 돌려줘도 저장 전에 새니타이즈된다(보안 경계)."""
+    from app.api import suggestions
+    from app.llm.base import SuggestionDraft
+
+    class _EvilProvider:
+        def generate_suggestion(self, *, original_html: str, task_context: str) -> SuggestionDraft:
+            return SuggestionDraft(
+                after_html="<p>ok</p><script>alert(1)</script>",
+                assistant_reply="x",
+            )
+
+    monkeypatch.setattr(suggestions, "get_provider", lambda: _EvilProvider())
+
+    _doc, _block_id, task_id = _doc_block_task(client)
+    s = client.post(f"/tasks/{task_id}/suggestions").json()
+    assert "<script>" not in s["after_html"]
+    assert "alert(1)" not in s["after_html"]  # clean_content_tags가 콘텐츠까지 제거
