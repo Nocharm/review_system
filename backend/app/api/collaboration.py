@@ -1,7 +1,7 @@
 """협업 라우터: 코멘트 생성(Anchor+Task 자동 파생), 작업/메시지."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.api.collaboration_schemas import (
     CommentCreate,
@@ -9,9 +9,9 @@ from app.api.collaboration_schemas import (
     CommentRead,
     TaskRead,
 )
-from app.api.deps import get_role
+from app.api.deps import get_document_or_404, get_role
 from app.db import get_session
-from app.models import Anchor, Block, Comment, Role, Task
+from app.models import Anchor, Block, Comment, Document, Role, Task
 
 router = APIRouter(tags=["collaboration"])
 
@@ -59,3 +59,27 @@ def create_comment(
         comment=CommentRead.model_validate(comment, from_attributes=True),
         task=TaskRead.model_validate(task, from_attributes=True),
     )
+
+
+@router.get("/documents/{document_id}/comments", response_model=list[CommentRead])
+def list_comments(
+    document_id: int,
+    session: Session = Depends(get_session),
+    _doc: Document = Depends(get_document_or_404),
+) -> list[CommentRead]:
+    comments = session.scalars(
+        select(Comment).where(Comment.document_id == document_id).order_by(Comment.id)
+    ).all()
+    return [CommentRead.model_validate(c, from_attributes=True) for c in comments]
+
+
+@router.get("/documents/{document_id}/tasks", response_model=list[TaskRead])
+def list_tasks(
+    document_id: int,
+    session: Session = Depends(get_session),
+    _doc: Document = Depends(get_document_or_404),
+) -> list[TaskRead]:
+    tasks = session.scalars(
+        select(Task).where(Task.document_id == document_id).order_by(Task.id)
+    ).all()
+    return [TaskRead.model_validate(t, from_attributes=True) for t in tasks]

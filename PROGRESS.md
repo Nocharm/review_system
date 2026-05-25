@@ -84,3 +84,9 @@
 - 결정: X-Role 헤더 도입(저장만, 강제는 Phase 4). ChatMessage는 user 메시지 저장/조회만(assistant는 Phase 3). 수동 Task 생성 엔드포인트 없음(YAGNI). 마이그레이션·cascade 보류(테이블 추가만). 이월 정리 반영: `utcnow` 공용화, `get_document_or_404` 공용화, flush+단일 commit.
 - Phase 2(협업) 상세 TDD 계획 5태스크: `docs/superpowers/plans/2026-05-25-phase2-collaboration.md`.
 - 다음: feat/phase2-collaboration 브랜치에서 subagent-driven 실행.
+
+## 2026-05-25 — P2-T3: 문서 코멘트·작업 목록 조회 API
+
+- `GET /documents/{id}/comments`, `GET /documents/{id}/tasks` 두 엔드포인트 추가.
+- `collaboration.py`: `select` + `get_document_or_404` + `Document` 임포트 추가 후 두 라우터 구현(id 순 정렬, 문서 없으면 404 의존성으로 처리).
+- TDD: 실패 확인(`test_list_comments_and_tasks`, `test_list_for_missing_document_404`) → 구현 → 6 passed. `pytest -q -W error::DeprecationWarning` 23 passed, `ruff check`/`ruff format --check` clean.
