@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.collaboration import router as collaboration_router
 from app.api.documents import router as documents_router
 from app.db import create_db_and_tables
 
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 app = FastAPI(title="review_system", lifespan=lifespan)
 app.include_router(documents_router)
+app.include_router(collaboration_router)
 
 
 @app.get("/health")

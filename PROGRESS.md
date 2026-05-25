@@ -70,6 +70,15 @@
 - `app/models/__init__.py`: 협업 엔티티·enum re-export 추가.
 - TDD: `tests/test_collaboration_models.py` 실패 확인 후 구현. `pytest -q -W error::DeprecationWarning` 17 passed, warning-clean.
 
+## 2026-05-25 — P2-T2: 코멘트 생성 API + Anchor/Task 자동 파생
+
+- `app/api/deps.py` 신규: `get_role`(X-Role 헤더 파싱), `get_document_or_404`(공용 404 헬퍼).
+- `app/api/documents.py` 리팩터: `_get_doc_or_404` 제거 → `get_document_or_404` 교체(3곳), 불필요 중복 삭제.
+- `app/api/collaboration_schemas.py` 신규: CommentCreate/Read, TaskRead, CommentCreateResult, ChatMessage 스키마.
+- `app/api/collaboration.py` 신규: `POST /documents/{id}/comments` — Anchor+Comment+Task 단일 트랜잭션(flush로 PK 확보).
+- `app/main.py`: collaboration_router 등록.
+- TDD: `tests/test_comments_api.py` 4 passed. `pytest -q -W error::DeprecationWarning` 21 passed, warning-clean.
+
 ## 2026-05-25 — Phase 2 구현 계획 작성
 
 - 결정: X-Role 헤더 도입(저장만, 강제는 Phase 4). ChatMessage는 user 메시지 저장/조회만(assistant는 Phase 3). 수동 Task 생성 엔드포인트 없음(YAGNI). 마이그레이션·cascade 보류(테이블 추가만). 이월 정리 반영: `utcnow` 공용화, `get_document_or_404` 공용화, flush+단일 commit.

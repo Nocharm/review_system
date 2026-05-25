@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
+from app.api.deps import get_document_or_404
 from app.api.schemas import (
     BlockRead,
     BlockUpdate,
@@ -42,13 +43,6 @@ def _build_read(session: Session, doc: Document) -> DocumentRead:
     )
 
 
-def _get_doc_or_404(session: Session, document_id: int) -> Document:
-    doc = session.get(Document, document_id)
-    if doc is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="document not found")
-    return doc
-
-
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=DocumentRead)
 def create_document(session: Session = Depends(get_session)) -> DocumentRead:
     doc = Document()
@@ -67,7 +61,7 @@ def create_document(session: Session = Depends(get_session)) -> DocumentRead:
 
 @router.get("/{document_id}", response_model=DocumentRead)
 def get_document(document_id: int, session: Session = Depends(get_session)) -> DocumentRead:
-    doc = _get_doc_or_404(session, document_id)
+    doc = get_document_or_404(document_id, session)
     return _build_read(session, doc)
 
 
@@ -83,7 +77,7 @@ def update_field(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="field not found")
     field.value = payload.value
 
-    doc = _get_doc_or_404(session, document_id)
+    doc = get_document_or_404(document_id, session)
     doc.updated_at = datetime.now(timezone.utc)  # 내용 변경이므로 문서 갱신 시각 반영
     session.add(field)
     session.add(doc)
@@ -104,7 +98,7 @@ def update_block(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="block not found")
     block.html = sanitize_html(payload.html)  # 저장 직전 새니타이즈 (보안 경계)
 
-    doc = _get_doc_or_404(session, document_id)
+    doc = get_document_or_404(document_id, session)
     doc.updated_at = datetime.now(timezone.utc)
     session.add(block)
     session.add(doc)
