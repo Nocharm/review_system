@@ -37,3 +37,10 @@ class Role(str, enum.Enum):
 class ChatRole(str, enum.Enum):
     user = "user"
     assistant = "assistant"
+
+
+class SuggestionStatus(str, enum.Enum):
+    pending = "pending"
+    accepted = "accepted"
+    rejected = "rejected"
+    stale = "stale"

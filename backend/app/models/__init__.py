@@ -1,6 +1,6 @@
 """모델 패키지 — 엔티티/enum/템플릿 상수 re-export."""
 
-from app.models.collaboration import Anchor, ChatMessage, Comment, Task
+from app.models.collaboration import Anchor, ChatMessage, Comment, Suggestion, Task
 from app.models.document import Block, Document, HeaderField
 from app.models.enums import (
     ChatRole,
@@ -9,6 +9,7 @@ from app.models.enums import (
     Role,
     Section,
     Stage,
+    SuggestionStatus,
 )
 from app.models.template import DEFAULT_HEADER_FIELDS, DEFAULT_SECTIONS
 
@@ -19,6 +20,7 @@ __all__ = [
     "Comment",
     "Document",
     "HeaderField",
+    "Suggestion",
     "Task",
     "ChatRole",
     "DocStatus",
@@ -26,6 +28,7 @@ __all__ = [
     "Role",
     "Section",
     "Stage",
+    "SuggestionStatus",
     "DEFAULT_HEADER_FIELDS",
     "DEFAULT_SECTIONS",
 ]

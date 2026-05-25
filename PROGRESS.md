@@ -114,6 +114,15 @@
 - `ChatMessageCreate.content` 비어있음 검증(min_length) — LLM 연동 전.
 - **FK cascade 정책**: Task 삭제 시 ChatMessage orphan — Suggestion을 체인에 엮기 전 결정. (+ Phase 1 이월: 마이그레이션 전략.)
 
+## 2026-05-26 — P3-T2: Suggestion 모델 + SuggestionStatus enum 추가
+
+Phase 3 AI diff 기능의 데이터 토대. 신규 테이블 추가만, 기존 테이블 ALTER 없음.
+
+- `app/models/enums.py`: `SuggestionStatus` enum 추가(pending/accepted/rejected/stale). stale은 동일 블록 다중 Suggestion 수락 시 나머지를 비활성화하는 정책 B 구현에 사용.
+- `app/models/collaboration.py`: `SuggestionStatus` 임포트 추가, `Suggestion` SQLModel 엔티티 추가(task_id·block_id FK, before/after/diff_html, status 기본값 pending, created_at/updated_at).
+- `app/models/__init__.py`: `Suggestion`·`SuggestionStatus` re-export + `__all__` 추가.
+- TDD: `test_suggestion_persists` 실패 확인(ImportError) → 구현 → `pytest -q -W error::DeprecationWarning` 30 passed, `ruff check`/`ruff format --check` clean.
+
 ## 2026-05-26 — P3-T1: 이월 정리 (utcnow 통일·빈 메시지 검증)
 
 Phase 2에서 defer된 두 정리 항목 처리. LLM 연동(Phase 3 본 작업) 전 노이즈 제거가 목적.

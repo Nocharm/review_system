@@ -56,3 +56,37 @@ def test_collaboration_entities_persist_and_link(session: Session) -> None:
     messages = session.scalars(select(ChatMessage).where(ChatMessage.task_id == task.id)).all()
     assert [m.content for m in messages] == ["반영해줘"]
     assert messages[0].role.value == "user"
+
+
+def test_suggestion_persists(session: Session) -> None:
+    from app.models import (
+        Block,
+        Document,
+        Section,
+        Suggestion,
+        SuggestionStatus,
+    )
+
+    doc = Document()
+    session.add(doc)
+    session.commit()
+    session.refresh(doc)
+    block = Block(document_id=doc.id, section=Section.purpose, html="<p>old</p>")
+    session.add(block)
+    session.commit()
+    session.refresh(block)
+
+    suggestion = Suggestion(
+        task_id=1,
+        block_id=block.id,
+        before_html="<p>old</p>",
+        after_html="<p>new</p>",
+        diff_html="<del><p>old</p></del><ins><p>new</p></ins>",
+    )
+    session.add(suggestion)
+    session.commit()
+    session.refresh(suggestion)
+
+    assert suggestion.id is not None
+    assert suggestion.status == SuggestionStatus.pending
+    assert suggestion.created_at is not None

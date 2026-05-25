@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlmodel import Field, SQLModel
 
 from app.models.base import utcnow
-from app.models.enums import ChatRole, ResolveStatus, Role
+from app.models.enums import ChatRole, ResolveStatus, Role, SuggestionStatus
 
 
 class Anchor(SQLModel, table=True):
@@ -52,3 +52,17 @@ class ChatMessage(SQLModel, table=True):
     role: ChatRole
     content: str
     created_at: datetime = Field(default_factory=utcnow)
+
+
+class Suggestion(SQLModel, table=True):
+    """AI가 만든 블록 수정 제안(전/후 HTML diff). 수락 시 본문 갱신 + 작업·코멘트 resolve."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    task_id: int = Field(foreign_key="task.id", index=True)
+    block_id: int = Field(foreign_key="block.id", index=True)
+    before_html: str
+    after_html: str
+    diff_html: str
+    status: SuggestionStatus = Field(default=SuggestionStatus.pending)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
