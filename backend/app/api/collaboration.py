@@ -110,7 +110,12 @@ def _get_task_or_404(session: Session, task_id: int) -> Task:
 def resolve_task_and_linked_comment(
     session: Session, task: Task, role: Role, now: datetime
 ) -> None:
-    """작업을 resolved로 전환하고 연결된 코멘트도 함께 resolve(Block 본문은 불변)."""
+    """작업을 resolved로 전환하고 연결된 코멘트도 함께 resolve(Block 본문은 불변).
+
+    호출 측이 트랜잭션을 commit한다(이 헬퍼는 session에 add만 한다) — accept
+    엔드포인트가 본문 갱신·stale 전이까지 한 트랜잭션으로 묶을 수 있게 하기 위함.
+    comment_id가 있어도 코멘트가 없으면(삭제 등) 조용히 건너뛴다.
+    """
     task.status = ResolveStatus.resolved
     task.resolved_at = now
     task.resolved_by = role

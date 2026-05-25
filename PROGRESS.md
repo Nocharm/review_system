@@ -163,3 +163,10 @@ Suggestion 수락 엔드포인트(P3-T7)가 동일한 resolve 불변식을 재�
 - `app/api/collaboration.py`: stdlib `from datetime import datetime` 임포트 추가. `resolve_task_and_linked_comment(session, task, role, now)` 헬퍼 함수 신규 추출(`_get_task_or_404` 직후 위치). `resolve_task` 라우터 핸들러는 헬퍼 1줄 호출로 대체.
 - 기존 인라인 resolve 로직(Task+Comment 동시 전환, Block HTML 불변) 동작 완전 보존.
 - `pytest tests/test_tasks_api.py -q -W error::DeprecationWarning` 6 passed · 전체 36 passed · `ruff check`/`ruff format --check` clean.
+
+## 2026-05-26 — docs: resolve 헬퍼 docstring 확장 (커밋 계약 명시)
+
+코드리뷰 피드백 반영. 동작 변경 없음(docstring 전용).
+
+- `app/api/collaboration.py` `resolve_task_and_linked_comment`: 단일 줄 docstring → 3줄 확장. 호출 측이 commit 책임(헬퍼는 add만) + comment 없을 때 조용히 건너뛰는 이유 명시.
+- `pytest -q -W error::DeprecationWarning` 36 passed · `ruff check`/`ruff format --check` clean.
