@@ -61,3 +61,9 @@
 - DB 마이그레이션 전략 결정(Alembic vs drop-recreate) — 스키마 변경 전.
 - FK `relationship()`/`ON DELETE` cascade 정책 결정(협업 엔티티 체인 전).
 - Docker: bind-mount 디렉터리 소유권(Linux/CI), `HEALTHCHECK`/`restart`, base 이미지 digest pin, 시크릿용 `env_file`(Anthropic 연동 시).
+
+## 2026-05-25 — Phase 2 구현 계획 작성
+
+- 결정: X-Role 헤더 도입(저장만, 강제는 Phase 4). ChatMessage는 user 메시지 저장/조회만(assistant는 Phase 3). 수동 Task 생성 엔드포인트 없음(YAGNI). 마이그레이션·cascade 보류(테이블 추가만). 이월 정리 반영: `utcnow` 공용화, `get_document_or_404` 공용화, flush+단일 commit.
+- Phase 2(협업) 상세 TDD 계획 5태스크: `docs/superpowers/plans/2026-05-25-phase2-collaboration.md`.
+- 다음: feat/phase2-collaboration 브랜치에서 subagent-driven 실행.
