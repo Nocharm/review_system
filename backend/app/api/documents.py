@@ -1,7 +1,5 @@
 """품의문서 생성/조회/수정 라우터."""
 
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
@@ -15,6 +13,7 @@ from app.api.schemas import (
 )
 from app.db import get_session
 from app.html.sanitize import sanitize_html
+from app.models.base import utcnow
 from app.models import (
     DEFAULT_HEADER_FIELDS,
     DEFAULT_SECTIONS,
@@ -78,7 +77,7 @@ def update_field(
     field.value = payload.value
 
     doc = get_document_or_404(document_id, session)
-    doc.updated_at = datetime.now(timezone.utc)  # 내용 변경이므로 문서 갱신 시각 반영
+    doc.updated_at = utcnow()  # 내용 변경이므로 문서 갱신 시각 반영
     session.add(field)
     session.add(doc)
     session.commit()
@@ -99,7 +98,7 @@ def update_block(
     block.html = sanitize_html(payload.html)  # 저장 직전 새니타이즈 (보안 경계)
 
     doc = get_document_or_404(document_id, session)
-    doc.updated_at = datetime.now(timezone.utc)
+    doc.updated_at = utcnow()
     session.add(block)
     session.add(doc)
     session.commit()

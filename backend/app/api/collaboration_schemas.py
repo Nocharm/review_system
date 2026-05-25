@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.models.enums import ChatRole, ResolveStatus, Role
 
@@ -40,7 +40,7 @@ class CommentCreateResult(BaseModel):
 
 
 class ChatMessageCreate(BaseModel):
-    content: str
+    content: str = Field(min_length=1)
 
 
 class ChatMessageRead(BaseModel):

@@ -65,3 +65,9 @@ def test_post_message_missing_task_404(client: TestClient) -> None:
 
 def test_list_messages_missing_task_404(client: TestClient) -> None:
     assert client.get("/tasks/9999/messages").status_code == 404
+
+
+def test_post_empty_message_rejected(client: TestClient) -> None:
+    ctx = _doc_with_comment(client)
+    task_id = ctx["task"]["id"]
+    assert client.post(f"/tasks/{task_id}/messages", json={"content": ""}).status_code == 422

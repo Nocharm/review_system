@@ -113,3 +113,12 @@
 - 다중 메시지 정렬 테스트(assistant 응답 interleave 시 — Phase 3).
 - `ChatMessageCreate.content` 비어있음 검증(min_length) — LLM 연동 전.
 - **FK cascade 정책**: Task 삭제 시 ChatMessage orphan — Suggestion을 체인에 엮기 전 결정. (+ Phase 1 이월: 마이그레이션 전략.)
+
+## 2026-05-26 — P3-T1: 이월 정리 (utcnow 통일·빈 메시지 검증)
+
+Phase 2에서 defer된 두 정리 항목 처리. LLM 연동(Phase 3 본 작업) 전 노이즈 제거가 목적.
+
+- `app/api/documents.py`: `datetime.now(timezone.utc)` → `utcnow()` 2곳 교체. 불필요해진 `from datetime import datetime, timezone` 임포트 제거, `from app.models.base import utcnow` 추가.
+- `app/api/collaboration_schemas.py`: `pydantic.Field` 임포트 추가, `ChatMessageCreate.content`에 `min_length=1` 제약 추가 — 빈 문자열이 LLM으로 전달되는 것을 스키마 레벨에서 차단.
+- `tests/test_tasks_api.py`: `test_post_empty_message_rejected` 신규 추가. TDD: 실패 확인(201 반환) → 구현 → 통과.
+- `pytest -q -W error::DeprecationWarning` 29 passed · `ruff check`/`ruff format --check` clean.
