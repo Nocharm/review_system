@@ -1,5 +1,7 @@
 """협업 라우터: 코멘트 생성(Anchor+Task 자동 파생), 작업/메시지."""
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
@@ -105,22 +107,14 @@ def _get_task_or_404(session: Session, task_id: int) -> Task:
     return task
 
 
-@router.post("/tasks/{task_id}/resolve", response_model=TaskRead)
-def resolve_task(
-    task_id: int,
-    role: Role = Depends(get_role),
-    session: Session = Depends(get_session),
-) -> TaskRead:
-    task = _get_task_or_404(session, task_id)
-
-    # 이미 resolved여도 덮어쓴다(idempotent). 전이 가드/권한 정책은 Phase 4에서 추가.
-    now = utcnow()
+def resolve_task_and_linked_comment(
+    session: Session, task: Task, role: Role, now: datetime
+) -> None:
+    """작업을 resolved로 전환하고 연결된 코멘트도 함께 resolve(Block 본문은 불변)."""
     task.status = ResolveStatus.resolved
     task.resolved_at = now
     task.resolved_by = role
     session.add(task)
-
-    # 연결된 코멘트도 함께 resolve (Block 본문은 건드리지 않음).
     if task.comment_id is not None:
         comment = session.get(Comment, task.comment_id)
         if comment is not None:
@@ -128,6 +122,15 @@ def resolve_task(
             comment.resolved_at = now
             session.add(comment)
 
+
+@router.post("/tasks/{task_id}/resolve", response_model=TaskRead)
+def resolve_task(
+    task_id: int,
+    role: Role = Depends(get_role),
+    session: Session = Depends(get_session),
+) -> TaskRead:
+    task = _get_task_or_404(session, task_id)
+    resolve_task_and_linked_comment(session, task, role, utcnow())
     session.commit()
     session.refresh(task)
     return TaskRead.model_validate(task, from_attributes=True)
