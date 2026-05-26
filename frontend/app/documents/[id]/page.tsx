@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { use, useState } from "react";
 import { useDocument } from "@/hooks/useDocument";
 import { useRole } from "@/lib/role-context";
 import { WorkflowTracker } from "@/components/WorkflowTracker";
@@ -9,6 +9,7 @@ import { ErrorBanner } from "@/components/ErrorBanner";
 import { HeaderFieldsForm } from "@/components/HeaderFieldsForm";
 import { BlockSection } from "@/components/BlockSection";
 import { WorkflowActions } from "@/components/WorkflowActions";
+import { TasksPanel } from "@/components/TasksPanel";
 
 export default function DocumentPage({
   params,
@@ -19,17 +20,17 @@ export default function DocumentPage({
   const documentId = Number(id);
   const { bundle, loading, error, refresh } = useDocument(documentId);
   const { role } = useRole();
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
 
   if (loading) return <main className="p-8">Loading…</main>;
   if (error) return <main className="p-8"><ErrorBanner message={error} /></main>;
   if (!bundle) return null;
 
   const { document, comments, tasks, events } = bundle;
-  // 본문 콘텐츠는 drafter + approved 아님일 때만 편집. 권한 강제는 서버.
   const editable = document.stage !== "approved" && role === "drafter";
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6">
+    <main className="mx-auto max-w-6xl space-y-6 p-6">
       <header className="flex items-center justify-between rounded bg-white p-4 shadow-sm">
         <WorkflowTracker stage={document.stage} />
         <RoleToggle />
@@ -51,7 +52,7 @@ export default function DocumentPage({
         <h2 className="mb-3 text-lg font-semibold">본문</h2>
         <div className="space-y-4">
           {document.blocks.map((b) => (
-            <BlockSection key={b.id} documentId={documentId} block={b} editable={editable} onAfterMutation={refresh} />
+            <BlockSection key={b.id} documentId={documentId} block={b} editable={editable} stage={document.stage} onAfterMutation={refresh} />
           ))}
         </div>
       </section>
@@ -59,12 +60,8 @@ export default function DocumentPage({
       <WorkflowActions documentId={documentId} stage={document.stage} onAfterMutation={refresh} />
 
       <section className="rounded bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-lg font-semibold">작업 ({tasks.length})</h2>
-        {tasks.length === 0 ? <p className="text-sm text-gray-500">아직 없음.</p> : (
-          <ul className="space-y-1 text-sm">
-            {tasks.map((t) => <li key={t.id}>[{t.status}] {t.title}</li>)}
-          </ul>
-        )}
+        <h2 className="mb-3 text-lg font-semibold">작업</h2>
+        <TasksPanel tasks={tasks} selectedTaskId={selectedTaskId} onSelect={setSelectedTaskId} onAfterMutation={refresh} />
       </section>
 
       <section className="rounded bg-white p-4 shadow-sm">

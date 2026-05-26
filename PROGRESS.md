@@ -2,6 +2,15 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — F-T4: 작업 패널 + 블록별 코멘트 입력 + 수동 resolve
+
+- `frontend/components/CommentForm.tsx` 신규: 검토자+review 단계에서만 노출되는 블록별 코멘트 입력 폼. POST `/documents/{id}/comments` 호출 → 서버에서 Anchor+Task 자동 파생.
+- `frontend/components/TasksPanel.tsx` 신규: 작업 목록 — 선택 하이라이트(selectedTaskId), 수동 완료 버튼(open 상태만). POST `/tasks/{id}/resolve` 호출.
+- `frontend/components/BlockSection.tsx` 교체: `stage: Stage` prop 추가, `showCommentForm = role === "reviewer" && stage === "review"` 조건부 CommentForm 렌더.
+- `frontend/app/documents/[id]/page.tsx` 교체: `useState<number | null>(null)` selectedTaskId, TasksPanel 연결, BlockSection에 `stage` prop 전달. max-w-5xl → max-w-6xl.
+- `npm run build` 성공 (TypeScript clean, 0 errors).
+- Why: Core loop "검토자 코멘트 → 작업 자동 생성 → 기안자 수동 완료" 인터랙션 구현. 권한 강제는 서버, 클라이언트는 UI 조건만 판단.
+
 ## 2026-05-27 — F-T3 review fixes: HeaderFieldsForm controlled inputs + WorkflowActions reject reason clear
 
 - `frontend/components/HeaderFieldsForm.tsx`: `defaultValue` → controlled `value`+`onChange` via `FieldRow` sub-component; `useEffect` syncs `field.value` on server refresh so stale inputs are impossible.

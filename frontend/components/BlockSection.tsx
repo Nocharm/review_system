@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useRole } from "@/lib/role-context";
-import type { Block } from "@/lib/types";
+import type { Block, Stage } from "@/lib/types";
 import { BlockEditor } from "./BlockEditor";
+import { CommentForm } from "./CommentForm";
 import { ErrorBanner } from "./ErrorBanner";
 
 const SECTION_LABELS: Record<string, string> = {
@@ -20,10 +21,11 @@ interface Props {
   documentId: number;
   block: Block;
   editable: boolean;
+  stage: Stage;
   onAfterMutation: () => Promise<void>;
 }
 
-export function BlockSection({ documentId, block, editable, onAfterMutation }: Props) {
+export function BlockSection({ documentId, block, editable, stage, onAfterMutation }: Props) {
   const { role } = useRole();
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +41,9 @@ export function BlockSection({ documentId, block, editable, onAfterMutation }: P
     }
   }
 
+  // 코멘트 입력은 검토자 + review 단계일 때만 노출(권한 강제는 서버).
+  const showCommentForm = role === "reviewer" && stage === "review";
+
   return (
     <article className="space-y-1">
       <h3 className="text-sm font-semibold text-gray-700">
@@ -46,6 +51,9 @@ export function BlockSection({ documentId, block, editable, onAfterMutation }: P
       </h3>
       <BlockEditor initialHtml={block.html} editable={editable} onSave={save} />
       <ErrorBanner message={error} />
+      {showCommentForm && (
+        <CommentForm documentId={documentId} blockId={block.id} onAfterMutation={onAfterMutation} />
+      )}
     </article>
   );
 }
