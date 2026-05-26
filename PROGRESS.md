@@ -265,6 +265,14 @@ Phase 3 전 태스크(P3-T1 ~ P3-T7) 완료. `pytest -q -W error::DeprecationWar
 - `app/api/suggestions.py` `reject_suggestion`: 409-guard 이후 `role` 파라미터가 없는 이유를 한 줄 WHY 주석으로 명시 — 거절은 Block·Task·Comment를 건드리지 않으므로 resolve 주체가 필요 없음.
 - `pytest tests/test_suggestions_api.py -q -W error::DeprecationWarning` 11 passed · 전체 47 passed · `ruff check`/`ruff format --check` clean.
 
+## 2026-05-26 — P5-T3: GET /documents/{id}/docx + approved 가드 (Phase 5 최종)
+
+- `app/api/export.py` 신규: `GET /documents/{document_id}/docx` — `stage != approved` 이면 409 Conflict; HeaderField·Block·WorkflowEvent 조회 후 `build_docx(fields, blocks, events)` 호출, Content-Type·Content-Disposition 헤더와 함께 bytes 응답 반환.
+- `app/main.py`: `export_router` import·등록.
+- TDD: `tests/test_export_api.py` 3 tests 실패 확인(2 fail + 1 pass) → 구현 → 3 passed. 전체 85 passed (82 + 3), `ruff check`/`ruff format --check` clean.
+
+**Phase 5 완료** — python-docx 의존성(T1) + build_docx 빌더(T2) + docx 다운로드 라우터(T3) 모두 완료. 총 85 tests green. Core loop 끝까지 동작: 기안→코멘트→AI diff 제안→수락→제출→승인→.docx 출력.
+
 ## 2026-05-26 — P5-T1: python-docx 도입 + HTML→Word 매핑
 
 spec 불변식("저장·diff·docx 3곳 모두 같은 HTML 기준") 이행. 허용 7태그(p/strong/em/ul/ol/li/br)를 Word 단락·run·목록으로 변환하는 매핑 계층 추가.
