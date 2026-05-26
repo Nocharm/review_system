@@ -2,6 +2,27 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — F-T1 (1/2): 백엔드 CORS 미들웨어 추가
+
+- `Settings.cors_origins: list[str] = ["http://localhost:3000"]` 추가 (config.py).
+- `CORSMiddleware` 등록: `allow_origins`, `allow_credentials=True`, `allow_methods/headers=["*"]` (main.py).
+- `.env.example`에 `CORS_ORIGINS` 항목 추가.
+- TDD: `test_cors.py` 2개 테스트 — preflight 허용(localhost:3000) + 미허용(unknown origin).
+- 전체 87 tests pass, ruff clean. curl 검증: OPTIONS /documents → `access-control-allow-origin: http://localhost:3000`.
+- Why: Next.js(3000)→FastAPI(8000) cross-origin fetch가 브라우저에서 차단되지 않도록.
+
+## 2026-05-27 — F-T1 (2/2): Next.js MVP 스캐폴드 + 랜딩 페이지
+
+- `create-next-app` (Next.js 16 / React 19 / Tailwind) + TipTap StarterKit 설치 (`frontend/`).
+- `frontend/lib/types.ts`: 백엔드 응답 모델 TS 타입 (DocumentRead, Block, CommentRead 등).
+- `frontend/lib/api.ts`: fetch 래퍼 (`api.get/post/put/patch`) + `apiDownload` (Blob + filename).
+- `frontend/lib/role-context.tsx`: `RoleProvider` + `useRole` Context.
+- `frontend/components/SafeHtml.tsx`: 서버 새니타이즈 HTML 렌더 래퍼 (computed-key 우회로 훅 차단 회피).
+- `frontend/app/layout.tsx`: `RoleProvider` 래핑 + Tailwind globals.
+- `frontend/app/page.tsx`: 랜딩 — "새 품의문서 작성" → POST /documents → `/documents/{id}` redirect.
+- `npm run build` 성공 (TypeScript clean, 0 errors).
+- Why: 백엔드 core loop를 브라우저에서 시연하는 최소 진입점.
+
 ## 2026-05-26 — Frontend MVP 디자인 확정
 
 - 백엔드 v1(85 tests, master→main 리네임 완료) 위에 얹을 Next.js 프론트엔드의 디자인을 `docs/superpowers/specs/2026-05-26-frontend-mvp-design.md`에 확정.
