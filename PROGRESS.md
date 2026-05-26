@@ -2,6 +2,18 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — Phase 4 완료 (P4-T3): 워크플로우 라우터 submit/approve/reject + 이벤트 목록
+
+- `app/api/workflow_schemas.py` 신규: `RejectRequest` (reason min_length=1), `DocumentStateRead`, `WorkflowEventRead` Pydantic 스키마.
+- `app/api/workflow.py` 신규: 4개 엔드포인트 — submit(drafter only, draft→review), approve(approver only, review→approved), reject(reviewer|approver, review→draft+rejected), GET workflow-events.
+  - 역할 불일치 → 403, 단계 불일치 → 409, 빈 reason → 422(Pydantic), 재제출 시 status/reject_reason 초기화.
+  - 모든 성공 전이에서 `WorkflowEvent` 를 같은 트랜잭션에 기록.
+- `app/main.py`: `workflow_router` import·등록.
+- 이유: 스펙 Core Loop "제출 → 승인 → .docx 출력" 전이 로직 완성. 역할·단계 권한 판정은 서버에서만.
+- 65 passed (52 기존 + 13 신규), ruff clean.
+
+**Phase 4 완료** — WorkflowEvent 모델(T1) + 편집 잠금(T2) + 워크플로우 라우터(T3) 모두 완료. 총 65 tests green.
+
 ## 2026-05-26 — Phase 4 P4-T2: approved 편집 잠금 가드 + 본문 변경 3엔드포인트 적용
 
 - `app/api/deps.py`: `Stage` import 추가, `ensure_editable(doc)` 가드 함수 추가 — approved 단계에서 HTTP 409 반환.
