@@ -2,6 +2,13 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — P5-T2 fix: drop unused `document` param + approve duplication comment + reject-reason regression test
+
+- `app/docx/builder.py`: `Document` import 제거, `build_docx` 시그니처에서 `document: Document` 파라미터 삭제 (함수 본문에서 미사용).
+  - 결재란 `rows` 리스트 직전에 검토 행이 별도 review-완료 이벤트 없이 approve 이벤트를 재사용하는 이유를 WHY 주석으로 추가.
+- `tests/test_docx_builder.py`: 5개 기존 호출을 `build_docx(fields, blocks, events)`로 수정 + `test_build_docx_event_history_includes_reject_reason` 신규(reject 사유 "근거 자료 부족" 포함 여부 검증).
+- 82 passed, ruff clean.
+
 ## 2026-05-26 — P5-T2: SECTION_LABELS + build_docx (머리말 표·결재란·변경 이력)
 
 - `app/models/template.py`에 `SECTION_LABELS: dict[Section, str]` 추가 — 6개 섹션의 한국어 표시명(목적/사유/세부내용/예산/기대효과/첨부).

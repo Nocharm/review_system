@@ -7,7 +7,6 @@ from docx import Document as docx_new
 from app.docx.html_to_docx import apply_html
 from app.models import (
     Block,
-    Document,
     HeaderField,
     WorkflowEvent,
     WorkflowEventType,
@@ -16,7 +15,6 @@ from app.models.template import SECTION_LABELS
 
 
 def build_docx(
-    document: Document,
     fields: list[HeaderField],
     blocks: list[Block],
     events: list[WorkflowEvent],
@@ -45,6 +43,7 @@ def build_docx(
     approval.style = "Table Grid"
     submit_event = _latest_event(events, WorkflowEventType.submit)
     approve_event = _latest_event(events, WorkflowEventType.approve)
+    # 검토 행은 별도 review-완료 전이가 없어 같은 approve 이벤트를 _format_review로 재사용한다.
     rows = [
         ("기안", _format_actor_ts(submit_event)),
         ("검토", _format_review(approve_event)),

@@ -73,7 +73,7 @@ def _approved_doc_with_events() -> (
 
 def test_build_docx_is_valid_docx() -> None:
     doc, fields, blocks, events = _approved_doc_with_events()
-    data = build_docx(doc, fields, blocks, events)
+    data = build_docx(fields, blocks, events)
     assert data[:2] == b"PK"  # .docx는 ZIP 컨테이너
     parsed = docxlib.Document(io.BytesIO(data))
     texts = "\n".join(p.text for p in parsed.paragraphs)
@@ -84,7 +84,7 @@ def test_build_docx_is_valid_docx() -> None:
 
 def test_build_docx_includes_header_field_table() -> None:
     doc, fields, blocks, events = _approved_doc_with_events()
-    data = build_docx(doc, fields, blocks, events)
+    data = build_docx(fields, blocks, events)
     parsed = docxlib.Document(io.BytesIO(data))
     header = parsed.tables[0]
     rows_text = [(r.cells[0].text, r.cells[1].text) for r in header.rows]
@@ -93,7 +93,7 @@ def test_build_docx_includes_header_field_table() -> None:
 
 def test_build_docx_section_labels_and_lists() -> None:
     doc, fields, blocks, events = _approved_doc_with_events()
-    data = build_docx(doc, fields, blocks, events)
+    data = build_docx(fields, blocks, events)
     parsed = docxlib.Document(io.BytesIO(data))
     para_texts = [p.text for p in parsed.paragraphs]
     assert "목적" in para_texts
@@ -104,7 +104,7 @@ def test_build_docx_section_labels_and_lists() -> None:
 
 def test_build_docx_approval_block_has_three_rows() -> None:
     doc, fields, blocks, events = _approved_doc_with_events()
-    data = build_docx(doc, fields, blocks, events)
+    data = build_docx(fields, blocks, events)
     parsed = docxlib.Document(io.BytesIO(data))
     # 첫 표 = 머리말, 두 번째 표 = 결재란.
     approval = parsed.tables[1]
@@ -118,9 +118,32 @@ def test_build_docx_approval_block_has_three_rows() -> None:
 
 def test_build_docx_includes_event_history() -> None:
     doc, fields, blocks, events = _approved_doc_with_events()
-    data = build_docx(doc, fields, blocks, events)
+    data = build_docx(fields, blocks, events)
     parsed = docxlib.Document(io.BytesIO(data))
     texts = "\n".join(p.text for p in parsed.paragraphs)
     assert "변경 이력" in texts
     assert "submit" in texts
     assert "approve" in texts
+
+
+def test_build_docx_event_history_includes_reject_reason() -> None:
+    doc, fields, blocks, events = _approved_doc_with_events()
+    # 거절 이벤트(사유 포함)를 중간에 끼워 넣는다 — 변경 이력에 사유가 나타나야 한다.
+    events.insert(
+        1,
+        WorkflowEvent(
+            id=99,
+            document_id=1,
+            event_type=WorkflowEventType.reject,
+            actor_role=Role.reviewer,
+            from_stage=Stage.review,
+            to_stage=Stage.draft,
+            reason="근거 자료 부족",
+            created_at=_ts(2026, 5, 20),
+        ),
+    )
+    data = build_docx(fields, blocks, events)
+    parsed = docxlib.Document(io.BytesIO(data))
+    texts = "\n".join(p.text for p in parsed.paragraphs)
+    assert "reject" in texts
+    assert "근거 자료 부족" in texts
