@@ -2,6 +2,16 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — F-T2: 문서 페이지 골격 (useDocument + read-only 렌더)
+
+- `frontend/hooks/useDocument.ts`: 4개 엔드포인트(document/comments/tasks/workflow-events)를 Promise.all로 병렬 fetch, role 변경 시 자동 재요청.
+- `frontend/components/ErrorBanner.tsx`: null-safe 에러 표시 컴포넌트.
+- `frontend/components/WorkflowTracker.tsx`: draft→review→approved 단계 진행 표시.
+- `frontend/components/RoleToggle.tsx`: 데모용 역할 전환 버튼 (drafter/reviewer/approver).
+- `frontend/app/documents/[id]/page.tsx`: 읽기 전용 문서 페이지 — 머리말·본문·작업·코멘트·변경이력 섹션. HTML 렌더는 `<SafeHtml>` 래퍼 사용.
+- `npm run build` 성공 (TypeScript clean, 0 errors, `/documents/[id]` dynamic route 생성).
+- Why: 문서 core loop 시연의 읽기 전용 진입점 — 편집/챗/Suggestion은 후속 태스크(F-T3~F-T5)에서 추가.
+
 ## 2026-05-27 — F-T1 (1/2): 백엔드 CORS 미들웨어 추가
 
 - `Settings.cors_origins: list[str] = ["http://localhost:3000"]` 추가 (config.py).
