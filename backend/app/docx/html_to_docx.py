@@ -50,7 +50,10 @@ class _HtmlToDocxParser(HTMLParser):
         if not data:
             return
         if self._paragraph is None:
-            # 새니타이즈 후 정상 입력엔 없지만 방어적으로 단락을 생성한다.
+            # 블록 사이의 공백/줄바꿈 텍스트(예: <ul>\n  <li>)는 스퓨리어스 단락을 만들기 쉬워 무시한다.
+            # 인라인 사이 공백은 _paragraph가 살아 있으므로 이 분기로 오지 않는다(보존됨).
+            if not data.strip():
+                return
             self._paragraph = self._doc.add_paragraph()
         run = self._paragraph.add_run(data)
         if self._bold > 0:

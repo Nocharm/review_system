@@ -59,3 +59,21 @@ def test_empty_html_adds_nothing() -> None:
     before = len(doc.paragraphs)
     apply_html(doc, "")
     assert len(doc.paragraphs) == before
+
+
+def test_whitespace_between_block_tags_ignored() -> None:
+    """<ul>...\\n  <li>...의 인터블록 공백/개행은 스퓨리어스 단락을 만들지 않는다."""
+    doc = _new_docx()
+    apply_html(doc, "<ul>\n  <li>a</li>\n  <li>b</li>\n</ul>")
+    paragraphs = [p for p in doc.paragraphs if p.text]
+    assert [p.text for p in paragraphs] == ["a", "b"]
+
+
+def test_inline_space_between_strong_and_em_preserved() -> None:
+    """<strong>x</strong> <em>y</em> 사이의 단일 공백은 별도 run으로 보존된다."""
+    doc = _new_docx()
+    apply_html(doc, "<p><strong>x</strong> <em>y</em></p>")
+    p = next(p for p in doc.paragraphs if p.text)
+    assert [r.text for r in p.runs] == ["x", " ", "y"]
+    assert p.runs[0].bold is True
+    assert p.runs[2].italic is True

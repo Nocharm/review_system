@@ -2,6 +2,13 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — P5-T1 fix: skip inter-block whitespace, preserve inline whitespace runs
+
+- `app/docx/html_to_docx.py` `handle_data`: `_paragraph is None` 분기 안에서만 `data.strip()` 빈 값을 early-return — 블록 사이 공백/개행(예: `<ul>\n  <li>`)이 스퓨리어스 단락을 생성하는 버그 수정.
+  - 최상단 `if not data.strip(): return` 형태로 수정하면 `<strong>x</strong> <em>y</em>` 사이 인라인 공백도 제거되므로 사용하지 않음; 분기는 `_paragraph is None` 안에만 둔다.
+- `tests/test_docx_html_mapping.py` 회귀 테스트 2개 추가: `test_whitespace_between_block_tags_ignored`, `test_inline_space_between_strong_and_em_preserved`.
+- 76 passed, ruff clean.
+
 ## 2026-05-26 — workflow tests: approver-can-reject + double-approve 409 — 역할×단계 매트릭스 보강
 
 - `tests/test_workflow_api.py`에 회귀 테스트 2개 추가: approver도 reject 허용 확인, 이미 approved 상태에서 approve 재시도 시 409 반환 확인.
