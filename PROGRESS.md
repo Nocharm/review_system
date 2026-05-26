@@ -242,6 +242,17 @@ Phase 3 전 태스크(P3-T1 ~ P3-T7) 완료. `pytest -q -W error::DeprecationWar
 - `app/api/suggestions.py` `reject_suggestion`: 409-guard 이후 `role` 파라미터가 없는 이유를 한 줄 WHY 주석으로 명시 — 거절은 Block·Task·Comment를 건드리지 않으므로 resolve 주체가 필요 없음.
 - `pytest tests/test_suggestions_api.py -q -W error::DeprecationWarning` 11 passed · 전체 47 passed · `ruff check`/`ruff format --check` clean.
 
+## 2026-05-26 — P5-T1: python-docx 도입 + HTML→Word 매핑
+
+spec 불변식("저장·diff·docx 3곳 모두 같은 HTML 기준") 이행. 허용 7태그(p/strong/em/ul/ol/li/br)를 Word 단락·run·목록으로 변환하는 매핑 계층 추가.
+
+- `requirements.txt`: `python-docx==1.1.2` 추가.
+- `app/docx/__init__.py`: 패키지 마커(빈 파일 — `app/html/__init__.py` 패턴 통일).
+- `app/docx/html_to_docx.py`: `_HtmlToDocxParser`(stdlib HTMLParser 서브클래스) + `apply_html(doc, html)` 공개 함수. 이미 새니타이즈된 HTML 전제이므로 허용 외 태그는 무시.
+- `tests/test_docx_html_mapping.py`: 7케이스 TDD — 일반 단락, bold run, italic run, `<br>` line break(XML 직접 검증), `<ul>` 불릿, `<ol>` 번호, 빈 HTML.
+- `pyproject.toml` 필터 불필요(python-docx 1.1.2 DeprecationWarning 없음).
+- 74 passed (67 기존 + 7 신규), ruff clean.
+
 ## 2026-05-26 — P3-T6: Suggestion 생성·목록 엔드포인트 (Mock LLM 연동)
 
 Phase 3 핵심: LLM 호출 → diff 계산 → DB 저장까지 전 파이프라인을 연결. assistant 챗 메시지도 동시 저장해 대화 이력 완성.
