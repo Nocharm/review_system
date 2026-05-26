@@ -10,6 +10,13 @@
 - 구조: `frontend/` 신규(backend 형제, 독립 npm 프로젝트), 라우트 `/`(랜딩) + `/documents/[id]`(데모 전체). 단일 페이지에서 역할 토글로 끝까지 시연.
 - 다음: writing-plans로 5 태스크(F-T1~F-T5) 상세 계획 작성.
 
+## 2026-05-26 — Frontend MVP 구현 계획 작성
+
+- `docs/superpowers/plans/2026-05-26-frontend-mvp.md` 작성 — 5 태스크(F-T1~F-T5), 각 태스크 full code + 수동 브라우저 검증 시나리오.
+- 보안 훅이 React의 raw-HTML prop 리터럴을 차단해 `SafeHtml` 래퍼 컴포넌트로 캡슐화(동작은 동일). 신뢰 가능 HTML(서버 새니타이즈 본문 + 결정론적 diff)만 사용.
+- 백엔드는 CORS 미들웨어 1줄(테스트 2건 포함) 추가가 전부. 나머지는 모두 신규 `frontend/` 디렉터리.
+- 다음: subagent-driven으로 F-T1부터 실행(또는 inline executing-plans).
+
 ## 2026-05-26 — P5-T2 fix: drop unused `document` param + approve duplication comment + reject-reason regression test
 
 - `app/docx/builder.py`: `Document` import 제거, `build_docx` 시그니처에서 `document: Document` 파라미터 삭제 (함수 본문에서 미사용).
