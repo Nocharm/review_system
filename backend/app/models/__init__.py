@@ -10,8 +10,10 @@ from app.models.enums import (
     Section,
     Stage,
     SuggestionStatus,
+    WorkflowEventType,
 )
 from app.models.template import DEFAULT_HEADER_FIELDS, DEFAULT_SECTIONS
+from app.models.workflow import WorkflowEvent
 
 __all__ = [
     "Anchor",
@@ -22,6 +24,7 @@ __all__ = [
     "HeaderField",
     "Suggestion",
     "Task",
+    "WorkflowEvent",
     "ChatRole",
     "DocStatus",
     "ResolveStatus",
@@ -29,6 +32,7 @@ __all__ = [
     "Section",
     "Stage",
     "SuggestionStatus",
+    "WorkflowEventType",
     "DEFAULT_HEADER_FIELDS",
     "DEFAULT_SECTIONS",
 ]

@@ -95,3 +95,33 @@ def test_suggestion_persists(session: Session) -> None:
     assert suggestion.id is not None
     assert suggestion.status == SuggestionStatus.pending
     assert suggestion.created_at is not None
+
+
+def test_workflow_event_persists(session: Session) -> None:
+    from app.models import (
+        Document,
+        Role,
+        Stage,
+        WorkflowEvent,
+        WorkflowEventType,
+    )
+
+    doc = Document()
+    session.add(doc)
+    session.commit()
+    session.refresh(doc)
+
+    event = WorkflowEvent(
+        document_id=doc.id,
+        event_type=WorkflowEventType.submit,
+        actor_role=Role.drafter,
+        from_stage=Stage.draft,
+        to_stage=Stage.review,
+    )
+    session.add(event)
+    session.commit()
+    session.refresh(event)
+
+    assert event.id is not None
+    assert event.reason is None
+    assert event.created_at is not None

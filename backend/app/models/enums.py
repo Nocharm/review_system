@@ -44,3 +44,9 @@ class SuggestionStatus(str, enum.Enum):
     accepted = "accepted"
     rejected = "rejected"
     stale = "stale"
+
+
+class WorkflowEventType(str, enum.Enum):
+    submit = "submit"
+    approve = "approve"
+    reject = "reject"

@@ -2,6 +2,14 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — Phase 4 P4-T1: WorkflowEvent 모델 + WorkflowEventType enum
+
+- `app/models/enums.py`에 `WorkflowEventType` (submit/approve/reject) enum 추가.
+- `app/models/workflow.py` 신규 생성: `WorkflowEvent` SQLModel 엔티티 (document_id FK, event_type, actor_role, from_stage, to_stage, reason, created_at).
+- `app/models/__init__.py` re-export 갱신: `WorkflowEvent`·`WorkflowEventType` 추가.
+- 이유: 워크플로우 단계 전이 이력 데이터 모델 — .docx 결재란 입력원이자 추후 타임라인 UI 데이터원. 새 테이블만 추가, 기존 테이블 변경 없음.
+- 49 passed (48 기존 + 1 신규 `test_workflow_event_persists`), ruff clean.
+
 ## 2026-05-26 — test: suggestion-create sanitizes provider output — security regression guard
 
 - `test_create_suggestion_sanitizes_provider_output` 추가: 프로바이더가 `<script>alert(1)</script>` 포함 HTML을 반환해도 저장 전 새니타이즈되어 `after_html`에 남지 않음을 검증.
