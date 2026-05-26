@@ -2,6 +2,14 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — Frontend MVP 디자인 확정
+
+- 백엔드 v1(85 tests, master→main 리네임 완료) 위에 얹을 Next.js 프론트엔드의 디자인을 `docs/superpowers/specs/2026-05-26-frontend-mvp-design.md`에 확정.
+- 성공 기준: Lean MVP — core loop 종단 시연(에디터/워크플로우/코멘트/챗/Suggestion/docx)만. 테스트·Docker·접근성·실시간 동기화는 v1 후속으로 연기.
+- 스택: Next.js 15 App Router + TypeScript + Tailwind + TipTap StarterKit(7 허용 태그만) + native fetch + React state. 백엔드는 CORS 미들웨어 1줄 추가.
+- 구조: `frontend/` 신규(backend 형제, 독립 npm 프로젝트), 라우트 `/`(랜딩) + `/documents/[id]`(데모 전체). 단일 페이지에서 역할 토글로 끝까지 시연.
+- 다음: writing-plans로 5 태스크(F-T1~F-T5) 상세 계획 작성.
+
 ## 2026-05-26 — P5-T2 fix: drop unused `document` param + approve duplication comment + reject-reason regression test
 
 - `app/docx/builder.py`: `Document` import 제거, `build_docx` 시그니처에서 `document: Document` 파라미터 삭제 (함수 본문에서 미사용).
