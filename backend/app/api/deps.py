@@ -4,7 +4,7 @@ from fastapi import Depends, Header, HTTPException, status
 from sqlmodel import Session
 
 from app.db import get_session
-from app.models import Document, Role, Task
+from app.models import Document, Role, Stage, Task
 
 
 def get_role(x_role: str = Header(default=Role.drafter.value, alias="X-Role")) -> Role:
@@ -32,3 +32,16 @@ def get_task_or_404(session: Session, task_id: int) -> Task:
     if task is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="task not found")
     return task
+
+
+def ensure_editable(doc: Document) -> None:
+    """approved 단계에서는 문서 편집을 잠근다 — 본문 변경 시 호출.
+
+    스펙 L99: 'approved 단계에서는 문서 편집 잠금'. block/field 편집과
+    suggestion accept(블록 본문 갱신)가 이 가드를 통과해야 한다.
+    """
+    if doc.stage == Stage.approved:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="document is approved (edit locked)",
+        )

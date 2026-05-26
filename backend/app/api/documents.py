@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
-from app.api.deps import get_document_or_404
+from app.api.deps import ensure_editable, get_document_or_404
 from app.api.schemas import (
     BlockRead,
     BlockUpdate,
@@ -74,9 +74,10 @@ def update_field(
     field = session.get(HeaderField, field_id)
     if field is None or field.document_id != document_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="field not found")
-    field.value = payload.value
 
     doc = get_document_or_404(document_id, session)
+    ensure_editable(doc)
+    field.value = payload.value
     doc.updated_at = utcnow()  # 내용 변경이므로 문서 갱신 시각 반영
     session.add(field)
     session.add(doc)
@@ -95,9 +96,10 @@ def update_block(
     block = session.get(Block, block_id)
     if block is None or block.document_id != document_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="block not found")
-    block.html = sanitize_html(payload.html)  # 저장 직전 새니타이즈 (보안 경계)
 
     doc = get_document_or_404(document_id, session)
+    ensure_editable(doc)
+    block.html = sanitize_html(payload.html)  # 저장 직전 새니타이즈 (보안 경계)
     doc.updated_at = utcnow()
     session.add(block)
     session.add(doc)

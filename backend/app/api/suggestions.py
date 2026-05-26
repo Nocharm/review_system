@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.api.collaboration import resolve_task_and_linked_comment
-from app.api.deps import get_role, get_task_or_404
+from app.api.deps import ensure_editable, get_role, get_task_or_404
 from app.api.suggestion_schemas import SuggestionRead
 from app.db import get_session
 from app.html.diff import build_diff_html
@@ -111,14 +111,16 @@ def accept_suggestion(
     block = session.get(Block, suggestion.block_id)
     if block is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="block not found")
+    doc = session.get(Document, block.document_id)
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="document not found")
+    ensure_editable(doc)
 
     # 1) 본문 블록 HTML 갱신(이미 새니타이즈된 after_html). 문서 갱신 시각 반영.
     block.html = suggestion.after_html
     session.add(block)
-    doc = session.get(Document, block.document_id)
-    if doc is not None:
-        doc.updated_at = now
-        session.add(doc)
+    doc.updated_at = now
+    session.add(doc)
 
     # 2) 연결된 작업·코멘트 자동 resolve(불변식).
     task = session.get(Task, suggestion.task_id)

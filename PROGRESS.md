@@ -2,6 +2,14 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — Phase 4 P4-T2: approved 편집 잠금 가드 + 본문 변경 3엔드포인트 적용
+
+- `app/api/deps.py`: `Stage` import 추가, `ensure_editable(doc)` 가드 함수 추가 — approved 단계에서 HTTP 409 반환.
+- `app/api/documents.py`: `update_field`·`update_block`에 `ensure_editable(doc)` 삽입(fetch 직후, mutation 직전). ORM mutation을 가드 뒤로 이동해 409 시 상태 누출 방지.
+- `app/api/suggestions.py`: `accept_suggestion`의 defensive `if doc is not None` 패턴을 explicit 404로 정리하고, `ensure_editable(doc)` 호출을 블록 HTML 갱신 직전에 삽입.
+- 이유: 스펙 불변식 "approved 단계 = 문서 편집 잠금". 기존 제안 수락 로직(task cascade resolve, Policy B stale 전이)은 그대로 보존.
+- 52 passed (49 기존 + 3 신규 `test_edit_lock`), ruff clean.
+
 ## 2026-05-26 — Phase 4 P4-T1: WorkflowEvent 모델 + WorkflowEventType enum
 
 - `app/models/enums.py`에 `WorkflowEventType` (submit/approve/reject) enum 추가.
