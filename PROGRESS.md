@@ -2,6 +2,13 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — UX fixes: Safari revoke 지연 + selectedTaskId 가드
+
+- `frontend/components/DocxButton.tsx`: blob URL revoke를 `setTimeout(..., 100)`으로 지연 — Safari에서 click 직후 revoke 시 다운로드 실패하는 버그 수정.
+- `frontend/app/documents/[id]/page.tsx`: aside 챗 패널 조건을 `tasks.some(t => t.id === selectedTaskId)` 존재 검사로 강화 — refresh 후 작업이 사라진 경우 stale selectedTaskId로 ChatPanel이 잘못 표시되던 버그 수정.
+- `npm run build` 성공 (TypeScript clean, 0 errors).
+- Why: 두 버그 모두 사용자에게 보이는 오작동(Safari 다운로드 실패 / 사라진 작업 챗 패널 표시)이라 즉시 수정.
+
 ## 2026-05-27 — F-T5: AI 챗 + Suggestion 카드 + docx 다운로드 + 2열 레이아웃
 
 - `frontend/hooks/useTask.ts` 신규: taskId별 메시지+제안 병렬 fetch — `TaskBundle { messages, suggestions }` 반환.

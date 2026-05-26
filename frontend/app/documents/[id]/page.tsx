@@ -94,13 +94,17 @@ export default function DocumentPage({
         </div>
 
         <aside className="lg:col-span-1">
-          {selectedTaskId != null ? (
-            <ChatPanel taskId={selectedTaskId} onAfterMutation={refresh} />
-          ) : (
-            <div className="sticky top-6 rounded bg-white p-4 text-sm text-gray-500 shadow-sm">
-              작업을 선택하면 AI 챗이 여기 표시됩니다.
-            </div>
-          )}
+          {(() => {
+            // 선택된 작업이 현재 작업 목록에 없으면(refresh 후 사라졌을 수 있음) 챗 패널을 숨긴다.
+            const exists = selectedTaskId != null && tasks.some((t) => t.id === selectedTaskId);
+            return exists ? (
+              <ChatPanel taskId={selectedTaskId as number} onAfterMutation={refresh} />
+            ) : (
+              <div className="sticky top-6 rounded bg-white p-4 text-sm text-gray-500 shadow-sm">
+                작업을 선택하면 AI 챗이 여기 표시됩니다.
+              </div>
+            );
+          })()}
         </aside>
       </div>
     </main>

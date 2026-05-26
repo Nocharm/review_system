@@ -20,7 +20,8 @@ export function DocxButton({ documentId }: { documentId: number }) {
       a.href = url;
       a.download = filename;
       a.click();
-      URL.revokeObjectURL(url);
+      // Safari는 click이 disptach된 직후 revoke하면 다운로드가 실패할 수 있어 짧게 지연.
+      setTimeout(() => URL.revokeObjectURL(url), 100);
     } catch (e) {
       setError(e instanceof ApiError ? `${e.status}: ${e.message}` : String(e));
     } finally {
