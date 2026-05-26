@@ -53,7 +53,12 @@ export function WorkflowActions({ documentId, stage, onAfterMutation }: Props) {
         <button
           type="button"
           disabled={busy || stage !== "review"}
-          onClick={() => setRejecting((v) => !v)}
+          onClick={() => {
+            setRejecting((v) => {
+              if (v) setReason("");
+              return !v;
+            });
+          }}
           className="rounded bg-red-600 px-3 py-1 text-sm text-white disabled:opacity-40"
         >반려</button>
       </div>

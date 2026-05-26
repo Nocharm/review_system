@@ -2,6 +2,13 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — F-T3 review fixes: HeaderFieldsForm controlled inputs + WorkflowActions reject reason clear
+
+- `frontend/components/HeaderFieldsForm.tsx`: `defaultValue` → controlled `value`+`onChange` via `FieldRow` sub-component; `useEffect` syncs `field.value` on server refresh so stale inputs are impossible.
+- `frontend/components/WorkflowActions.tsx`: 반려 버튼 toggle이 닫힐 때 `reason` 초기화 — 재오픈 시 빈 입력으로 시작.
+- `npm run build` 성공 (TypeScript clean, 0 errors).
+- Why: uncontrolled inputs don't re-pick `defaultValue` on re-render; leftover reject reason causes confusing UX.
+
 ## 2026-05-27 — F-T3: TipTap 블록 에디터 + 머리말 편집 + 워크플로우 액션
 
 - `frontend/components/BlockEditor.tsx`: TipTap `useEditor` 래퍼 — onBlur 저장, editable 토글, initialHtml 동기화. StarterKit 불필요 확장(heading/blockquote/code/strike/hr) 비활성화.
