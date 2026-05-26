@@ -2,6 +2,15 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — P5-T2: SECTION_LABELS + build_docx (머리말 표·결재란·변경 이력)
+
+- `app/models/template.py`에 `SECTION_LABELS: dict[Section, str]` 추가 — 6개 섹션의 한국어 표시명(목적/사유/세부내용/예산/기대효과/첨부).
+- `app/docx/builder.py` 신규: `build_docx(document, fields, blocks, events) -> bytes`.
+  - 품의서 heading(level=1) → 머리말 표(2열 Table Grid) → 본문 섹션(label heading + apply_html) → 결재란(3행: 기안/검토/승인) → 변경 이력(이벤트 시간순 단락).
+  - why: spec L103-106 결재란 3칸 구조 + 변경 이력 출력 요건을 순수 빌더 계층으로 충족; approved-only 가드는 T3에서 추가.
+- `tests/test_docx_builder.py` 신규: 5개 테스트(유효 docx 바이트, 머리말 표, 섹션 레이블·리스트, 3행 결재란, 변경 이력).
+- 81 passed, ruff clean.
+
 ## 2026-05-26 — P5-T1 fix: skip inter-block whitespace, preserve inline whitespace runs
 
 - `app/docx/html_to_docx.py` `handle_data`: `_paragraph is None` 분기 안에서만 `data.strip()` 빈 값을 early-return — 블록 사이 공백/개행(예: `<ul>\n  <li>`)이 스퓨리어스 단락을 생성하는 버그 수정.
