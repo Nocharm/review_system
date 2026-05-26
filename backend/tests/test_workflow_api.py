@@ -132,3 +132,24 @@ def test_reject_event_records_reason(client: TestClient) -> None:
 
 def test_workflow_events_missing_document_404(client: TestClient) -> None:
     assert client.get("/documents/9999/workflow-events").status_code == 404
+
+
+def test_reject_approver_also_allowed(client: TestClient) -> None:
+    doc_id = _new_doc(client)
+    client.post(f"/documents/{doc_id}/submit", headers={"X-Role": "drafter"})
+    res = client.post(
+        f"/documents/{doc_id}/reject",
+        headers={"X-Role": "approver"},
+        json={"reason": "x"},
+    )
+    assert res.status_code == 200
+    assert res.json()["stage"] == "draft"
+    assert res.json()["status"] == "rejected"
+
+
+def test_approve_when_already_approved_409(client: TestClient) -> None:
+    doc_id = _new_doc(client)
+    client.post(f"/documents/{doc_id}/submit", headers={"X-Role": "drafter"})
+    client.post(f"/documents/{doc_id}/approve", headers={"X-Role": "approver"})
+    res = client.post(f"/documents/{doc_id}/approve", headers={"X-Role": "approver"})
+    assert res.status_code == 409

@@ -2,6 +2,11 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-26 — workflow tests: approver-can-reject + double-approve 409 — 역할×단계 매트릭스 보강
+
+- `tests/test_workflow_api.py`에 회귀 테스트 2개 추가: approver도 reject 허용 확인, 이미 approved 상태에서 approve 재시도 시 409 반환 확인.
+- 67 passed, ruff clean.
+
 ## 2026-05-26 — Phase 4 완료 (P4-T3): 워크플로우 라우터 submit/approve/reject + 이벤트 목록
 
 - `app/api/workflow_schemas.py` 신규: `RejectRequest` (reason min_length=1), `DocumentStateRead`, `WorkflowEventRead` Pydantic 스키마.
