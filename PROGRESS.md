@@ -2,6 +2,16 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — F-T5: AI 챗 + Suggestion 카드 + docx 다운로드 + 2열 레이아웃
+
+- `frontend/hooks/useTask.ts` 신규: taskId별 메시지+제안 병렬 fetch — `TaskBundle { messages, suggestions }` 반환.
+- `frontend/components/SuggestionCard.tsx` 신규: pending 수락/거절 버튼, stale 경고, diff_html은 `<SafeHtml>` 렌더(raw-HTML prop 리터럴 미사용). 상태별 badge 색상.
+- `frontend/components/ChatPanel.tsx` 신규: 메시지 스크롤 목록 + 입력+전송 + Suggestion 생성 버튼 + SuggestionCard 목록. 수락/거절 후 페이지+번들 동시 새로고침.
+- `frontend/components/DocxButton.tsx` 신규: approved 단계에서만 헤더에 표시 — `apiDownload` 호출, `<a>` 태그 click으로 다운로드.
+- `frontend/app/documents/[id]/page.tsx` 교체: 3열 그리드(좌 2열 본문+작업 / 우 1열 ChatPanel), 헤더에 DocxButton 조건부, max-w-6xl → max-w-7xl.
+- `npm run build` 성공 (TypeScript clean, 0 errors). 신규 5개 파일에 raw-HTML prop 리터럴 없음 확인.
+- Why: Core loop 완결 — AI 챗으로 수정 요청 → Suggestion 생성 → 수락 시 블록 갱신+작업 자동 resolve → approved 후 .docx 출력.
+
 ## 2026-05-27 — F-T4: 작업 패널 + 블록별 코멘트 입력 + 수동 resolve
 
 - `frontend/components/CommentForm.tsx` 신규: 검토자+review 단계에서만 노출되는 블록별 코멘트 입력 폼. POST `/documents/{id}/comments` 호출 → 서버에서 Anchor+Task 자동 파생.

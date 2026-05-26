@@ -10,6 +10,8 @@ import { HeaderFieldsForm } from "@/components/HeaderFieldsForm";
 import { BlockSection } from "@/components/BlockSection";
 import { WorkflowActions } from "@/components/WorkflowActions";
 import { TasksPanel } from "@/components/TasksPanel";
+import { ChatPanel } from "@/components/ChatPanel";
+import { DocxButton } from "@/components/DocxButton";
 
 export default function DocumentPage({
   params,
@@ -30,10 +32,13 @@ export default function DocumentPage({
   const editable = document.stage !== "approved" && role === "drafter";
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6">
+    <main className="mx-auto max-w-7xl space-y-6 p-6">
       <header className="flex items-center justify-between rounded bg-white p-4 shadow-sm">
         <WorkflowTracker stage={document.stage} />
-        <RoleToggle />
+        <div className="flex items-center gap-3">
+          {document.stage === "approved" && <DocxButton documentId={documentId} />}
+          <RoleToggle />
+        </div>
       </header>
 
       {document.status === "rejected" && document.reject_reason && (
@@ -43,47 +48,61 @@ export default function DocumentPage({
         </div>
       )}
 
-      <section className="rounded bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-lg font-semibold">머리말</h2>
-        <HeaderFieldsForm documentId={documentId} fields={document.fields} editable={editable} onAfterMutation={refresh} />
-      </section>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <section className="rounded bg-white p-4 shadow-sm">
+            <h2 className="mb-3 text-lg font-semibold">머리말</h2>
+            <HeaderFieldsForm documentId={documentId} fields={document.fields} editable={editable} onAfterMutation={refresh} />
+          </section>
 
-      <section className="rounded bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-lg font-semibold">본문</h2>
-        <div className="space-y-4">
-          {document.blocks.map((b) => (
-            <BlockSection key={b.id} documentId={documentId} block={b} editable={editable} stage={document.stage} onAfterMutation={refresh} />
-          ))}
+          <section className="rounded bg-white p-4 shadow-sm">
+            <h2 className="mb-3 text-lg font-semibold">본문</h2>
+            <div className="space-y-4">
+              {document.blocks.map((b) => (
+                <BlockSection key={b.id} documentId={documentId} block={b} editable={editable} stage={document.stage} onAfterMutation={refresh} />
+              ))}
+            </div>
+          </section>
+
+          <WorkflowActions documentId={documentId} stage={document.stage} onAfterMutation={refresh} />
+
+          <section className="rounded bg-white p-4 shadow-sm">
+            <h2 className="mb-3 text-lg font-semibold">작업</h2>
+            <TasksPanel tasks={tasks} selectedTaskId={selectedTaskId} onSelect={setSelectedTaskId} onAfterMutation={refresh} />
+          </section>
+
+          <section className="rounded bg-white p-4 shadow-sm">
+            <h2 className="mb-2 text-lg font-semibold">코멘트 ({comments.length})</h2>
+            {comments.length === 0 ? <p className="text-sm text-gray-500">아직 없음.</p> : (
+              <ul className="space-y-1 text-sm">
+                {comments.map((c) => <li key={c.id}>[{c.status}] {c.author_role}: {c.body}</li>)}
+              </ul>
+            )}
+          </section>
+
+          <section className="rounded bg-white p-4 shadow-sm">
+            <h2 className="mb-2 text-lg font-semibold">변경 이력 ({events.length})</h2>
+            <ul className="space-y-1 text-sm text-gray-600">
+              {events.map((e) => (
+                <li key={e.id}>
+                  {new Date(e.created_at).toLocaleString()} · {e.event_type} · {e.actor_role}
+                  {e.reason && ` · ${e.reason}`}
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-      </section>
 
-      <WorkflowActions documentId={documentId} stage={document.stage} onAfterMutation={refresh} />
-
-      <section className="rounded bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-lg font-semibold">작업</h2>
-        <TasksPanel tasks={tasks} selectedTaskId={selectedTaskId} onSelect={setSelectedTaskId} onAfterMutation={refresh} />
-      </section>
-
-      <section className="rounded bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-lg font-semibold">코멘트 ({comments.length})</h2>
-        {comments.length === 0 ? <p className="text-sm text-gray-500">아직 없음.</p> : (
-          <ul className="space-y-1 text-sm">
-            {comments.map((c) => <li key={c.id}>[{c.status}] {c.author_role}: {c.body}</li>)}
-          </ul>
-        )}
-      </section>
-
-      <section className="rounded bg-white p-4 shadow-sm">
-        <h2 className="mb-2 text-lg font-semibold">변경 이력 ({events.length})</h2>
-        <ul className="space-y-1 text-sm text-gray-600">
-          {events.map((e) => (
-            <li key={e.id}>
-              {new Date(e.created_at).toLocaleString()} · {e.event_type} · {e.actor_role}
-              {e.reason && ` · ${e.reason}`}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <aside className="lg:col-span-1">
+          {selectedTaskId != null ? (
+            <ChatPanel taskId={selectedTaskId} onAfterMutation={refresh} />
+          ) : (
+            <div className="sticky top-6 rounded bg-white p-4 text-sm text-gray-500 shadow-sm">
+              작업을 선택하면 AI 챗이 여기 표시됩니다.
+            </div>
+          )}
+        </aside>
+      </div>
     </main>
   );
 }
