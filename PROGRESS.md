@@ -2,6 +2,16 @@
 
 프로젝트 진행 현황 로그. 커밋 직전 갱신한다 (`rules/common/git.md` 규칙).
 
+## 2026-05-27 — F-T3: TipTap 블록 에디터 + 머리말 편집 + 워크플로우 액션
+
+- `frontend/components/BlockEditor.tsx`: TipTap `useEditor` 래퍼 — onBlur 저장, editable 토글, initialHtml 동기화. StarterKit 불필요 확장(heading/blockquote/code/strike/hr) 비활성화.
+- `frontend/components/BlockSection.tsx`: 블록 하나의 렌더+저장 단위 — section 레이블 표시, PUT `/blocks/:id` on save, 에러 표시.
+- `frontend/components/HeaderFieldsForm.tsx`: 머리말 필드 인라인 편집 — editable 시 `<input>` onBlur로 PATCH, 읽기 모드는 텍스트.
+- `frontend/components/WorkflowActions.tsx`: 제출/승인/반려 버튼 — stage별 활성화, 반려 시 사유 입력 확장 UI.
+- `frontend/app/documents/[id]/page.tsx`: 읽기 전용 → 편집 가능 버전으로 교체 — SafeHtml 제거, 4개 신규 컴포넌트 조합, `refresh` 콜백 전달.
+- `npm run build` 성공 (TypeScript clean, 0 errors).
+- Why: Core loop의 "기안자 작성 + 워크플로우 전이" 인터랙션 구현 — 편집 권한(drafter + not approved)은 클라이언트에서 UI만 제어, 강제는 서버.
+
 ## 2026-05-27 — F-T2: 문서 페이지 골격 (useDocument + read-only 렌더)
 
 - `frontend/hooks/useDocument.ts`: 4개 엔드포인트(document/comments/tasks/workflow-events)를 Promise.all로 병렬 fetch, role 변경 시 자동 재요청.

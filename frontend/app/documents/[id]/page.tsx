@@ -1,22 +1,14 @@
 "use client";
 
-// 문서 상세 읽기 전용 골격 — useDocument로 4개 엔드포인트를 병렬 fetch하고
-// 머리말·본문·작업·코멘트·변경이력을 섹션별로 표시한다.
 import { use } from "react";
 import { useDocument } from "@/hooks/useDocument";
+import { useRole } from "@/lib/role-context";
 import { WorkflowTracker } from "@/components/WorkflowTracker";
 import { RoleToggle } from "@/components/RoleToggle";
 import { ErrorBanner } from "@/components/ErrorBanner";
-import { SafeHtml } from "@/components/SafeHtml";
-
-const SECTION_LABELS: Record<string, string> = {
-  purpose: "목적",
-  reason: "사유",
-  details: "세부내용",
-  budget: "예산",
-  expected_effect: "기대효과",
-  attachment: "첨부",
-};
+import { HeaderFieldsForm } from "@/components/HeaderFieldsForm";
+import { BlockSection } from "@/components/BlockSection";
+import { WorkflowActions } from "@/components/WorkflowActions";
 
 export default function DocumentPage({
   params,
@@ -25,13 +17,16 @@ export default function DocumentPage({
 }) {
   const { id } = use(params);
   const documentId = Number(id);
-  const { bundle, loading, error } = useDocument(documentId);
+  const { bundle, loading, error, refresh } = useDocument(documentId);
+  const { role } = useRole();
 
   if (loading) return <main className="p-8">Loading…</main>;
   if (error) return <main className="p-8"><ErrorBanner message={error} /></main>;
   if (!bundle) return null;
 
   const { document, comments, tasks, events } = bundle;
+  // 본문 콘텐츠는 drafter + approved 아님일 때만 편집. 권한 강제는 서버.
+  const editable = document.stage !== "approved" && role === "drafter";
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-6">
@@ -49,52 +44,34 @@ export default function DocumentPage({
 
       <section className="rounded bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-lg font-semibold">머리말</h2>
-        <dl className="grid grid-cols-2 gap-2 text-sm">
-          {document.fields.map((f) => (
-            <div key={f.id} className="flex gap-2">
-              <dt className="w-24 text-gray-500">{f.label}</dt>
-              <dd>{f.value || <span className="text-gray-400">—</span>}</dd>
-            </div>
-          ))}
-        </dl>
+        <HeaderFieldsForm documentId={documentId} fields={document.fields} editable={editable} onAfterMutation={refresh} />
       </section>
 
       <section className="rounded bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-lg font-semibold">본문</h2>
         <div className="space-y-4">
           {document.blocks.map((b) => (
-            <article key={b.id}>
-              <h3 className="text-sm font-semibold text-gray-700">
-                {SECTION_LABELS[b.section] ?? b.section}
-              </h3>
-              <SafeHtml html={b.html || "<p class='text-gray-400'>—</p>"} className="prose prose-sm mt-1 max-w-none" />
-            </article>
+            <BlockSection key={b.id} documentId={documentId} block={b} editable={editable} onAfterMutation={refresh} />
           ))}
         </div>
       </section>
 
+      <WorkflowActions documentId={documentId} stage={document.stage} onAfterMutation={refresh} />
+
       <section className="rounded bg-white p-4 shadow-sm">
         <h2 className="mb-2 text-lg font-semibold">작업 ({tasks.length})</h2>
-        {tasks.length === 0 ? (
-          <p className="text-sm text-gray-500">아직 없음.</p>
-        ) : (
+        {tasks.length === 0 ? <p className="text-sm text-gray-500">아직 없음.</p> : (
           <ul className="space-y-1 text-sm">
-            {tasks.map((t) => (
-              <li key={t.id}>[{t.status}] {t.title}</li>
-            ))}
+            {tasks.map((t) => <li key={t.id}>[{t.status}] {t.title}</li>)}
           </ul>
         )}
       </section>
 
       <section className="rounded bg-white p-4 shadow-sm">
         <h2 className="mb-2 text-lg font-semibold">코멘트 ({comments.length})</h2>
-        {comments.length === 0 ? (
-          <p className="text-sm text-gray-500">아직 없음.</p>
-        ) : (
+        {comments.length === 0 ? <p className="text-sm text-gray-500">아직 없음.</p> : (
           <ul className="space-y-1 text-sm">
-            {comments.map((c) => (
-              <li key={c.id}>[{c.status}] {c.author_role}: {c.body}</li>
-            ))}
+            {comments.map((c) => <li key={c.id}>[{c.status}] {c.author_role}: {c.body}</li>)}
           </ul>
         )}
       </section>
